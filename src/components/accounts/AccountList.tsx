@@ -25,6 +25,9 @@ export interface Account {
 
 type AccountType = Account['type'];
 
+/** The last generated invite, tied to its account so it never shows under another one. */
+export interface Invite { accountId: string; url: string; expiry: string }
+
 interface Props {
   accounts: Account[];
   members: Record<string, Member[]>;
@@ -39,8 +42,7 @@ interface Props {
   deleting: string | null;
   onDelete: (id: string) => void;
   inviting: string | null;
-  inviteUrl: string | null;
-  inviteExpiry: string;
+  invite: Invite | null;
   onInvite: (id: string) => void;
 }
 
@@ -110,11 +112,11 @@ export function AccountList(p: Props) {
                           <Key onClick={() => p.onInvite(acc.id)} disabled={p.inviting === acc.id}>
                             {p.inviting === acc.id ? t('generating') : `+ ${t('inviteMember')}`}
                           </Key>
-                          {p.inviteUrl && (
+                          {p.invite?.accountId === acc.id && (
                             <div className="mt-3 rounded-control bg-well p-3">
-                              <p className="mb-1 text-xs text-muted">{t('shareLink', { expiry: p.inviteExpiry })}</p>
-                              <p className="break-all text-sm">{p.inviteUrl}</p>
-                              <Key className="mt-2" onClick={() => navigator.clipboard.writeText(p.inviteUrl!)}>{t('copyLink')}</Key>
+                              <p className="mb-1 text-xs text-muted">{t('shareLink', { expiry: p.invite.expiry })}</p>
+                              <p className="break-all text-sm">{p.invite.url}</p>
+                              <Key className="mt-2" onClick={() => navigator.clipboard.writeText(p.invite!.url)}>{t('copyLink')}</Key>
                             </div>
                           )}
                         </>

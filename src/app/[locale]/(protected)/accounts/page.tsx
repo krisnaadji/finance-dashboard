@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { refreshAccountSwitcher } from '@/components/AccountSwitcher';
-import { AccountList, AccountsSkeleton, type Account, type Member } from '@/components/accounts/AccountList';
+import { AccountList, AccountsSkeleton, type Account, type Invite, type Member } from '@/components/accounts/AccountList';
 import { ErrorState } from '@/components/PageState';
 import { Input, Select } from '@/ui/Field';
 import { Key } from '@/ui/Key';
@@ -24,8 +24,7 @@ export default function AccountsPage() {
   const [editName, setEditName] = useState('');
   const [editType, setEditType] = useState<'personal' | 'group'>('personal');
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
-  const [inviteExpiry, setInviteExpiry] = useState('');
+  const [invite, setInvite] = useState<Invite | null>(null);
   const [inviting, setInviting] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [savingName, setSavingName] = useState(false);
@@ -127,8 +126,7 @@ export default function AccountsPage() {
       credentials: 'include',
     });
     const data = await res.json();
-    setInviteUrl(data.url);
-    setInviteExpiry(new Date(data.expiresAt).toLocaleString());
+    setInvite({ accountId, url: data.url, expiry: new Date(data.expiresAt).toLocaleString() });
     setInviting(null);
   }
 
@@ -221,8 +219,7 @@ export default function AccountsPage() {
           deleting={deleting}
           onDelete={deleteAccount}
           inviting={inviting}
-          inviteUrl={inviteUrl}
-          inviteExpiry={inviteExpiry}
+          invite={invite}
           onInvite={generateInvite}
         />
       )}

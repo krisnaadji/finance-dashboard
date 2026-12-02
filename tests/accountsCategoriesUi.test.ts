@@ -33,7 +33,7 @@ const group: Account = { id: 'a2', name: 'Family', type: 'group', wa_chat_id: 'c
 const accountProps = {
   accounts: [personal, group], members: {} as Record<string, Member[]>, editingId: null, editName: '', editType: 'personal' as const,
   onEditName: noop, onEditType: noop, onStartEdit: noop, onSaveEdit: noop, onCancelEdit: noop,
-  deleting: null, onDelete: noop, inviting: null, inviteUrl: null, inviteExpiry: '', onInvite: noop,
+  deleting: null, onDelete: noop, inviting: null, invite: null, onInvite: noop,
 };
 const accounts = (props: Partial<React.ComponentProps<typeof AccountList>> = {}, locale: 'en' | 'id' = 'en') =>
   render(h(AccountList, { ...accountProps, ...props }), locale);
@@ -88,9 +88,18 @@ describe('accounts', () => {
   });
 
   it('shows the invite link with its expiry', () => {
-    const html = accounts({ inviteUrl: 'https://app.example/invite/tok', inviteExpiry: 'Dec 9' });
+    const html = accounts({ invite: { accountId: 'a2', url: 'https://app.example/invite/tok', expiry: 'Dec 9' } });
     expect(html).toContain('https://app.example/invite/tok');
     expect(html).toContain(en.accounts.copyLink);
+  });
+
+  it('an invite link appears only under the account it was generated for', () => {
+    const familyB: Account = { ...group, id: 'a3', name: 'Cousins' };
+    const html = accounts({ accounts: [group, familyB], invite: { accountId: 'a2', url: 'https://app.example/invite/for-a', expiry: 'Dec 9' } });
+    expect(html.match(/https:\/\/app\.example\/invite\/for-a/g)).toHaveLength(1);
+    const [first, second] = html.split('Cousins');
+    expect(first).toContain('/invite/for-a');
+    expect(second).not.toContain('/invite/for-a');
   });
 
   it('link code body: empty hint, generated code with expiry, and error', () => {
