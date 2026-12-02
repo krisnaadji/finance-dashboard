@@ -85,6 +85,25 @@ describe('dashboard sections', () => {
     expect(html).not.toContain('data-track');
   });
 
+  it('open-ended period (ends today) shows day text but never a filled track', () => {
+    const html = render(h(CyclePanel, { summary, from: '2026-11-01', to: '2026-11-03', today: '2026-11-03' }));
+    expect(html).toContain('Day 3, through today');
+    expect(html).not.toContain('data-track');
+  });
+
+  it('known future end renders the track', () => {
+    const html = render(h(CyclePanel, { summary, from: '2026-11-01', to: '2026-11-03', end: '2026-11-30', today: '2026-11-03' }));
+    expect(html).toContain('Day 3 of 30');
+    expect(html).toContain('data-track');
+  });
+
+  it('cycleDay rejects empty or invalid dates', () => {
+    expect(cycleDay('', '2026-11-30', '2026-11-03')).toBeNull();
+    expect(cycleDay('2026-11-01', '', '2026-11-03')).toBeNull();
+    expect(cycleDay('2026-11-01', '2026-02-30', '2026-11-03')).toBeNull();
+    expect(cycleDay('2026-11-01', '2026-11-30', 'x')).toBeNull();
+  });
+
   it('top transactions show sign and arrow on amounts', () => {
     const html = render(h(TopTransactions, { expenses: summary.topExpenses, incomes: summary.topIncomes }));
     expect(html).toContain('−Rp250.000');

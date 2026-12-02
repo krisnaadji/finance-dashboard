@@ -3,14 +3,15 @@ import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/ui/Skeleton';
 import { formatDate, formatIDR } from '@/lib/utils';
+import { isBusinessDate } from '@/lib/financial-validation';
 import type { Summary } from '@/lib/reporting-contract';
 import { Amount, Section, type SectionState } from './Section';
 
 const dayNumber = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86_400_000;
 
-/** Day position of `today` in from..to (inclusive, YYYY-MM-DD), or null when today is outside. */
+/** Day position of `today` in from..to (inclusive, YYYY-MM-DD), or null when today is outside or a date is invalid. */
 export function cycleDay(from: string, to: string, today: string): { day: number; total: number } | null {
-  if (today < from || today > to) return null;
+  if (![from, to, today].every(isBusinessDate) || today < from || today > to) return null;
   return { day: dayNumber(today) - dayNumber(from) + 1, total: dayNumber(to) - dayNumber(from) + 1 };
 }
 
@@ -29,6 +30,9 @@ export function CyclePanel({ summary, from, to, end = to, today, loading, error,
   const p = useTranslations('period');
   const locale = useLocale();
   const pos = cycleDay(from, end, today);
+  // An end of today means the period is open-ended (ongoing salary cycle, range ending today):
+  // its length is unknown, so no track; a full bar would claim the period is complete.
+  const knownEnd = pos !== null && pos.day < pos.total;
   return (
     <Section id="dash-cycle" title={t('left')} loading={loading || !summary} error={error} onRetry={onRetry} skeleton={<CycleSkeleton />}>
       {() => {
@@ -42,17 +46,19 @@ export function CyclePanel({ summary, from, to, end = to, today, loading, error,
               <p className="mt-1 text-sm text-muted">{p('range', { from: formatDate(from, locale), to: formatDate(to, locale) })}</p>
               {pos && (
                 <div className="mt-4">
-                  <div data-track aria-hidden className="relative">
-                    <div className="track h-2">
-                      <div className="grow-x h-full rounded-full bg-key-ink" style={{ width: `${(pos.day / pos.total) * 100}%` }} />
+                  {knownEnd && (
+                    <div data-track aria-hidden className="relative mb-2">
+                      <div className="track h-2">
+                        <div className="grow-x h-full rounded-full bg-key-ink" style={{ width: `${(pos.day / pos.total) * 100}%` }} />
+                      </div>
+                      <span
+                        className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent ring-2 ring-panel"
+                        style={{ left: `${(pos.day / pos.total) * 100}%` }}
+                      />
                     </div>
-                    <span
-                      className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent ring-2 ring-panel"
-                      style={{ left: `${(pos.day / pos.total) * 100}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-muted tabular-nums">
-                    {pos.day === pos.total ? t('dayOnly', { day: pos.day }) : t('dayOf', pos)}
+                  )}
+                  <p className="text-xs text-muted tabular-nums">
+                    {knownEnd ? t('dayOf', pos) : t('dayOnly', { day: pos.day })}
                   </p>
                 </div>
               )}
