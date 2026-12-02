@@ -17,7 +17,6 @@
     "income": "Total Income",
     "expense": "Total Expenses",
     "balance": "Balance",
-    "topExpense": "Top spending category",
     "noData": "No transactions this period"
   },
   "transactions": {

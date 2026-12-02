@@ -17,7 +17,6 @@
     "income": "Total Pemasukan",
     "expense": "Total Pengeluaran",
     "balance": "Saldo",
-    "topExpense": "Kategori pengeluaran terbesar",
     "noData": "Belum ada transaksi periode ini"
   },
   "transactions": {

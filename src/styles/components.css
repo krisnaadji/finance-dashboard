@@ -169,9 +169,12 @@
   .grow-y {
     animation: fade-in 0.3s ease-out;
   }
+  .panel-in {
+    animation: none;
+  }
 }
 
-/* Auth panel fades in once on mount (opacity only, so reduced motion needs no override). */
+/* Auth panel fades in once on mount (opacity only; reduced motion drops it). */
 .panel-in { animation: fade-in 0.3s ease-out; }
 
 /* Money figures: use `tabular-nums` (Tailwind) or this class. */
@@ -191,14 +194,15 @@
   box-shadow: 1px 0 0 var(--line);
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   transform: translateX(-100%);
   visibility: hidden;
-  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
 }
 .shell-side[data-open='true'] {
   transform: none;
   visibility: visible;
-  transition: transform 0.3s ease, visibility 0s;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 .shell-backdrop {
   position: fixed;
@@ -214,7 +218,7 @@
     flex-shrink: 0;
     transform: none;
     visibility: visible;
-    transition: width 0.3s ease;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .shell-side[data-folded='true'] {
     width: 5rem;
@@ -234,11 +238,13 @@
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 500;
-  transition: background-color 80ms ease-out, transform 80ms ease-out, box-shadow 80ms ease-out;
+  transition: background-color 120ms ease-out;
 }
-.nav-item:hover {
-  background: var(--well);
-  color: var(--text);
+@media (hover: hover) {
+  .nav-item:hover {
+    background: var(--well);
+    color: var(--text);
+  }
 }
 .nav-item:focus-visible {
   outline: 2px solid var(--accent);
@@ -280,8 +286,5 @@
   }
   .nav-item {
     transition: none;
-  }
-  .nav-item[aria-current='page'] {
-    transform: none;
   }
 }
