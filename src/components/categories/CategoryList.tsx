@@ -3,7 +3,9 @@ import { useTranslations } from 'next-intl';
 import { ErrorState } from '@/components/PageState';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import { categoryTone } from '@/lib/category-tone';
-import { budgetPercent, compareMoney } from '@/lib/money';
+import { budgetPercent } from '@/lib/money';
+import { budgetState, type Budget } from '@/lib/budget-state';
+import { BudgetBadge, budgetBarColor } from '@/components/BudgetBadge';
 import type { Summary } from '@/lib/reporting-contract';
 import { formatIDR } from '@/lib/utils';
 import { Chip } from '@/ui/Chip';
@@ -11,7 +13,6 @@ import { Key } from '@/ui/Key';
 import { Panel } from '@/ui/Panel';
 import { Skeleton } from '@/ui/Skeleton';
 
-export interface Budget { id: string; category_id: string; amount: string }
 
 interface Props {
   cats: Category[];
@@ -25,8 +26,6 @@ interface Props {
   onEdit: (c: Category) => void;
   onRemove: (c: Category) => void;
 }
-
-const NEAR = 80;
 
 function RowsSkeleton() {
   return (
@@ -44,21 +43,20 @@ function BudgetMeter({ category, budget, summary, cats, locale }: { category: Ca
   const t = useTranslations('hierarchy');
   const spent = summary?.spendingByCategoryId[category.id] ?? '0.00';
   const pct = budgetPercent(spent, budget.amount);
-  const over = compareMoney(spent, budget.amount) > 0;
-  const near = !over && pct >= NEAR;
+  const state = budgetState(spent, budget.amount);
   return (
     <div className="mt-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums">
         <span className="whitespace-nowrap">{formatIDR(spent)}<span className="text-muted"> / {formatIDR(budget.amount)}</span></span>
         <span className="flex items-center gap-2">
-          {over && <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent-text">{t('overBudget')}</span>}
+          <BudgetBadge state={state} />
           <span className="text-muted">{Math.round(pct)}%</span>
         </span>
       </div>
       <div role="progressbar" aria-label={categoryLabel(category, locale)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(pct, 100)} className="track mt-1.5 h-1.5">
         <div
           className="grow-x h-full rounded-full"
-          style={{ width: `${Math.min(pct, 100)}%`, background: over ? 'var(--expense)' : near ? 'var(--accent)' : 'var(--key-ink)' }}
+          style={{ width: `${Math.min(pct, 100)}%`, background: budgetBarColor(state) }}
         />
       </div>
       <details className="mt-1 text-xs text-muted">
