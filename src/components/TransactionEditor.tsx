@@ -64,7 +64,7 @@ export function TransactionEditor({ layout, form, onChange, categories, original
       {narrow && error && <p role="alert" className="text-sm text-accent-text">{error}</p>}
       <div className={cn('flex gap-2', narrow ? '' : 'col-span-2 lg:col-span-6 lg:justify-end')}>
         <Key variant="ink" onClick={onSave} disabled={saving} className="flex-1 lg:flex-none">{h(saving ? 'saving' : 'save')}</Key>
-        <Key onClick={onCancel} className="flex-1 lg:flex-none">{h('cancel')}</Key>
+        <Key onClick={onCancel} disabled={saving} className="flex-1 lg:flex-none">{h('cancel')}</Key>
       </div>
     </fieldset>
   );

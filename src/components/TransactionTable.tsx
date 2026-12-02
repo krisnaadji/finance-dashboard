@@ -211,8 +211,12 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
         <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)} className="mb-2 last:mb-0">
           <header className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft px-1">
             <h3 className="min-w-0 truncate text-xs font-medium text-muted">{formatDate(group.date, locale)}</h3>
-            <span className="sr-only">{t('dayTotal')}</span>
-            {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && <DayTotal total={group.total} />}
+            {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && (
+              <>
+                <span className="sr-only">{t('dayTotal')}</span>
+                <DayTotal total={group.total} />
+              </>
+            )}
           </header>
           <ul>
             {group.rows.map(txn => (

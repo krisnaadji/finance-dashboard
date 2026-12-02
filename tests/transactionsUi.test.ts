@@ -90,6 +90,8 @@ describe('transactions list', () => {
     expect(html.match(/data-day-total/g)).toHaveLength(1);
     const middle = html.split('<section')[2];
     expect(middle).toContain('data-day-total');
+    expect(html.match(/Day total/g)).toHaveLength(1);
+    expect(middle).toContain('Day total');
   });
 
   it('without partial edges every group shows its total', () => {
@@ -145,6 +147,17 @@ describe('transaction editor', () => {
       render(h(TransactionEditor, { layout: 'narrow', form, onChange: noop, categories: [food], locale: 'en', saving, selectorDisabled: false, original: base, error: '', onSave: noop, onCancel }));
       sheets[0].onOpenChange(false);
       expect(onCancel, `saving=${saving}`).toHaveBeenCalledTimes(expected);
+    }
+  });
+
+  it('Cancel is disabled while saving in both layouts, enabled otherwise', () => {
+    for (const layout of ['wide', 'narrow'] as const) {
+      for (const saving of [true, false]) {
+        const html = render(h(TransactionEditor, { layout, form, onChange: noop, categories: [food], locale: 'en', saving, selectorDisabled: false, original: base, error: '', onSave: noop, onCancel: noop }));
+        const cancel = html.match(/<button[^>]*>(?:(?!<\/button>).)*Cancel<\/button>/)?.[0] ?? '';
+        expect(cancel, `${layout} saving=${saving}`).toContain('Cancel');
+        expect(/\sdisabled(=|\s|>)/.test(cancel), `${layout} saving=${saving}`).toBe(saving);
+      }
     }
   });
 
