@@ -109,7 +109,7 @@ export function AccountSwitcher() {
 
   return (
     <div className="px-1">
-      <label htmlFor="account-switcher" className="mb-1.5 block px-2 text-[10px] font-medium uppercase tracking-widest text-muted">
+      <label htmlFor="account-switcher" className="mb-1.5 block px-2 text-xs text-muted">
         {t('title')}
       </label>
       <select id="account-switcher"
