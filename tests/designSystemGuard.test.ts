@@ -9,6 +9,11 @@ export const MIGRATED = [
   'src/components/AccountSwitcher.tsx',
   'src/components/LanguageSwitcher.tsx',
   'src/components/SignOutButton.tsx',
+  'src/components/dashboard',
+  'src/app/[locale]/(protected)/dashboard',
+  'src/components/AddTransactionModal.tsx',
+  'src/components/PeriodControl.tsx',
+  'src/components/CategorySelector.tsx',
 ];
 
 const FORBIDDEN: Array<[string, RegExp]> = [

@@ -133,6 +133,28 @@
     "invalidPeriod": "Adjust the selected period.",
     "resolveFailed": "Failed to resolve reporting period.",
     "from": "From", "to": "To", "retry": "Retry",
-    "resolving": "Resolving salary period..."
+    "resolving": "Resolving salary period...",
+    "label": "Reporting period"
+  },
+  "dashboard": {
+    "add": "Add",
+    "left": "Left this period",
+    "earned": "Earned",
+    "spent": "Spent",
+    "dayOf": "Day {day} of {total}",
+    "dayOnly": "Day {day}, through today",
+    "monthly": "Income vs expense by month",
+    "noMonthly": "No income or expense in this period.",
+    "monthValues": "{month}: income {income}, expense {expense}",
+    "scaleMax": "Tallest bar {amount}",
+    "whereItWent": "Where it went",
+    "atLimit": "At limit",
+    "nearLimit": "Near limit",
+    "amountLeft": "{amount} left",
+    "noBudgets": "No monthly budgets yet. An account owner can set one on the Categories page.",
+    "topTransactions": "Top transactions",
+    "hide": "Hide",
+    "trendTitle": "12-month trend",
+    "ok": "OK"
   }
 }

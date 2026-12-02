@@ -133,6 +133,28 @@
     "invalidPeriod": "Sesuaikan periode yang dipilih.",
     "resolveFailed": "Gagal menentukan periode laporan.",
     "from": "Dari", "to": "Sampai", "retry": "Coba lagi",
-    "resolving": "Menentukan periode gaji..."
+    "resolving": "Menentukan periode gaji...",
+    "label": "Periode laporan"
+  },
+  "dashboard": {
+    "add": "Tambah",
+    "left": "Sisa periode ini",
+    "earned": "Pemasukan",
+    "spent": "Pengeluaran",
+    "dayOf": "Hari ke-{day} dari {total}",
+    "dayOnly": "Hari ke-{day}, sampai hari ini",
+    "monthly": "Pemasukan vs pengeluaran per bulan",
+    "noMonthly": "Belum ada pemasukan atau pengeluaran periode ini.",
+    "monthValues": "{month}: pemasukan {income}, pengeluaran {expense}",
+    "scaleMax": "Batang tertinggi {amount}",
+    "whereItWent": "Ke mana uangnya",
+    "atLimit": "Batas tercapai",
+    "nearLimit": "Hampir batas",
+    "amountLeft": "sisa {amount}",
+    "noBudgets": "Belum ada anggaran bulanan. Pemilik akun dapat mengaturnya di halaman Kategori.",
+    "topTransactions": "Transaksi teratas",
+    "hide": "Sembunyikan",
+    "trendTitle": "Tren 12 bulan",
+    "ok": "OK"
   }
 }

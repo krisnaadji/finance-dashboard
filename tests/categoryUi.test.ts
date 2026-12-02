@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { TransactionTable } from '../src/components/TransactionTable';
 import { CategorySelector } from '../src/components/CategorySelector';
-import { CategoryPieChart } from '../src/components/CategoryPieChart';
+import { CategoryBreakdown } from '../src/components/dashboard/CategoryBreakdown';
 import type { Category } from '../src/lib/categories';
 
 vi.stubGlobal('React', React);
@@ -29,7 +29,7 @@ describe('hierarchy presentation', () => {
   });
 
   it('shows root totals once and keeps uncategorized separate from drilldown', () => {
-    const html = renderToStaticMarkup(React.createElement(CategoryPieChart, {
+    const html = renderToStaticMarkup(React.createElement(CategoryBreakdown, {
       categories: [{ ...root, amount: '600.25' }, { id: null, name_id: null, name_en: null, amount: '100.00' }],
       details: [{ parentId: root.id, categoryId: root.id, amount: '100.00' }, { parentId: root.id, categoryId: child.id, amount: '500.25' }], catalog: [root, child],
     }));
