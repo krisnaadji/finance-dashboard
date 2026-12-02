@@ -29,14 +29,14 @@
 }
 .key-ink {
   --key-face: var(--key-ink);
-  --key-fg: white;
+  --key-fg: var(--on-key);
   --e1: var(--key-edge-1);
   --e2: var(--key-edge-2);
   box-shadow: 0 4px 0 var(--e1), 0 5px 0 var(--e2);
 }
 .key-danger {
   --key-face: var(--expense);
-  --key-fg: white;
+  --key-fg: var(--on-key);
   --e1: color-mix(in srgb, var(--expense) 60%, var(--key-edge-2));
   --e2: var(--key-edge-2);
 }

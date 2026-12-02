@@ -1,7 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/cn';
-
 type Props<T extends string> = {
   value: T;
   onChange: (v: T) => void;
@@ -18,7 +16,7 @@ export function Segmented<T extends string>({ value, onChange, options, ariaLabe
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={cn('seg-item min-h-9 px-3 text-sm font-medium')}
+          className="seg-item min-h-11 px-3 text-sm font-medium"
         >
           {o.label}
         </button>

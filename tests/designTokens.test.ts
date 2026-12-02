@@ -23,8 +23,8 @@ describe('keycap tokens contrast', () => {
     expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('white on key-ink >= 4.5', () => {
-    expect(contrastRatio('#FFFFFF', token('key-ink'))).toBeGreaterThanOrEqual(4.5)
+  it.each(['key-ink', 'expense'])('on-key on %s >= 4.5', (bg) => {
+    expect(contrastRatio(token('on-key'), token(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
   it.each(['well', 'panel'])('field-border on %s >= 3', (bg) => {
