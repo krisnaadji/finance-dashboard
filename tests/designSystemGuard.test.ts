@@ -18,6 +18,16 @@ export const MIGRATED = [
   'src/components/TransactionEditor.tsx',
   'src/app/[locale]/(protected)/transactions',
   'src/lib/use-is-narrow.ts',
+  'src/lib/category-tone.ts',
+  'src/components/PageState.tsx',
+  'src/components/LinkCodeModal.tsx',
+  'src/components/accounts',
+  'src/components/categories',
+  'src/components/auth',
+  'src/app/[locale]/(protected)/accounts',
+  'src/app/[locale]/(protected)/categories',
+  'src/app/[locale]/login',
+  'src/app/[locale]/invite',
 ];
 
 const FORBIDDEN: Array<[string, RegExp]> = [

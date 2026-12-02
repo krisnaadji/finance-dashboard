@@ -171,6 +171,9 @@
   }
 }
 
+/* Auth panel fades in once on mount (opacity only, so reduced motion needs no override). */
+.panel-in { animation: fade-in 0.3s ease-out; }
+
 /* Money figures: use `tabular-nums` (Tailwind) or this class. */
 .tnum { font-variant-numeric: tabular-nums; }
 

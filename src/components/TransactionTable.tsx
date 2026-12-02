@@ -7,6 +7,7 @@ import { categoryPath, type Category, type CategoryLocale } from '@/lib/categori
 import { formatIDR, formatDate } from '@/lib/utils';
 import { groupByDate } from '@/lib/group-by-date';
 import { cents } from '@/lib/money';
+import { categoryTone as tone } from '@/lib/category-tone';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { Chip } from '@/ui/Chip';
 import { Key } from '@/ui/Key';
@@ -47,7 +48,6 @@ const icon = { viewBox: '0 0 20 20', width: 18, height: 18, fill: 'none', stroke
 function rowLabelOf(txn: Transaction, locale: CategoryLocale, fallback: string) {
   return (txn.description ?? '').trim() || (txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : '') || formatDate(txn.date, locale) || fallback;
 }
-const tone = (id: string) => ([...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 6) as 0 | 1 | 2 | 3 | 4 | 5;
 
 /** Same shape as a final row (avatar-less), so loading does not shift the layout. */
 export function TransactionSkeleton() {
