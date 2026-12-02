@@ -8,6 +8,7 @@ const FORBIDDEN: Array<[string, RegExp]> = [
   ['arbitrary shadow', /shadow-\[/],
   ['gradient', /linear-gradient/],
   ['backdrop-filter', /backdrop-filter/],
+  ['tailwind palette class', /\b(bg|text|border|ring|outline|fill|stroke|divide|from|to|via|shadow|accent|caret|decoration|placeholder)-(white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(-\d{2,3})?(\/\d+)?\b/],
 ];
 
 const STYLES = join('src', 'styles');
@@ -33,7 +34,7 @@ describe('design system raw-value guard', () => {
     expect(SRC_FILES.some((f) => f.startsWith(STYLES))).toBe(false);
   });
   it('detects a raw value (negative self-test)', () => {
-    for (const bad of ['text-[#fff]', 'rgba(0,0,0,.5)', 'shadow-[0_0_4px_red]', 'linear-gradient(red,blue)', 'backdrop-filter: blur(4px)'])
+    for (const bad of ['text-[#fff]', 'rgba(0,0,0,.5)', 'shadow-[0_0_4px_red]', 'linear-gradient(red,blue)', 'backdrop-filter: blur(4px)', 'text-red-400', 'bg-white/10', 'border-slate-200', 'hover:text-black'])
       expect(FORBIDDEN.some(([, re]) => re.test(bad)), bad).toBe(true);
   });
 });
