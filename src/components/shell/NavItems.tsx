@@ -20,7 +20,7 @@ export function NavItems({ variant, folded = false }: { variant: 'sidebar' | 'ta
             href={href}
             aria-current={isActivePath(pathname, href) ? 'page' : undefined}
             aria-label={folded ? t(key) : undefined}
-            className={cn('nav-item', tabs && 'nav-item-tab', folded && 'justify-center')}
+            className={cn('nav-item', tabs && 'nav-item-tab', folded && 'md:justify-center')}
           >
             <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <path d={icon} />
