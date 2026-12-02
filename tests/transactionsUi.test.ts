@@ -2,7 +2,7 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
-import { TransactionTable, TransactionSkeleton } from '../src/components/TransactionTable';
+import { TransactionTable, TransactionSkeleton, DeleteConfirm } from '../src/components/TransactionTable';
 import { TransactionEditor } from '../src/components/TransactionEditor';
 import type { Category } from '../src/lib/categories';
 import en from '../messages/en.json';
@@ -10,9 +10,12 @@ import id from '../messages/id.json';
 
 vi.stubGlobal('React', React);
 // Sheet portals into document.body, which static rendering never reaches. Mark it so the test can see it was chosen.
+const sheets: Array<{ title: string; onOpenChange: (o: boolean) => void }> = [];
 vi.mock('../src/ui/Sheet', () => ({
-  Sheet: (p: { open: boolean; title: string; children: React.ReactNode }) =>
-    p.open ? React.createElement('div', { 'data-sheet': p.title }, p.children) : null,
+  Sheet: (p: { open: boolean; title: string; onOpenChange: (o: boolean) => void; children: React.ReactNode }) => {
+    if (p.open) sheets.push({ title: p.title, onOpenChange: p.onOpenChange });
+    return p.open ? React.createElement('div', { 'data-sheet': p.title }, p.children) : null;
+  },
 }));
 
 const h = React.createElement;
@@ -78,6 +81,28 @@ describe('transactions list', () => {
     expect(render(table({ transactions: [], filtered: true, onClearFilters: noop }), 'id')).toContain(id.transactions.clearFilters);
   });
 
+  const day = (date: string, i: number) => ({ ...base, id: `d${i}`, date, description: `Item ${i}` });
+  const three = [day('2026-11-05', 1), day('2026-11-04', 2), day('2026-11-03', 3)];
+
+  it('with partial edges the first and last group have no total, the middle one keeps it', () => {
+    const html = render(table({ transactions: three, partialEdges: true }));
+    expect(html.match(/<section/g)).toHaveLength(3);
+    expect(html.match(/data-day-total/g)).toHaveLength(1);
+    const middle = html.split('<section')[2];
+    expect(middle).toContain('data-day-total');
+  });
+
+  it('without partial edges every group shows its total', () => {
+    expect(render(table({ transactions: three })).match(/data-day-total/g)).toHaveLength(3);
+    expect(render(table({ transactions: three, partialEdges: false })).match(/data-day-total/g)).toHaveLength(3);
+  });
+
+  it('an empty description falls back to category, then date, in the aria-label', () => {
+    expect(render(table({ transactions: [{ ...base, description: '' }] }))).toContain('aria-label="Edit Food"');
+    expect(render(table({ transactions: [{ ...base, description: '', categories: null, category_id: null }] }))).toContain('aria-label="Edit Nov 3, 2026"');
+    expect(render(table({ transactions: [{ ...base, description: null as unknown as string }] }))).toContain('aria-label="Edit Food"');
+  });
+
   it('skeleton rows are decorative placeholders', () => {
     const html = render(h(TransactionSkeleton));
     expect(html).toContain('data-skeleton');
@@ -113,10 +138,52 @@ describe('transaction editor', () => {
     }
   });
 
+  it('narrow sheet dismissal (Escape/backdrop) is ignored while saving, honoured otherwise', () => {
+    for (const [saving, expected] of [[true, 0], [false, 1]] as const) {
+      sheets.length = 0;
+      const onCancel = vi.fn();
+      render(h(TransactionEditor, { layout: 'narrow', form, onChange: noop, categories: [food], locale: 'en', saving, selectorDisabled: false, original: base, error: '', onSave: noop, onCancel }));
+      sheets[0].onOpenChange(false);
+      expect(onCancel, `saving=${saving}`).toHaveBeenCalledTimes(expected);
+    }
+  });
+
   it('narrow shows the save error inside the sheet', () => {
     const html = render(h(TransactionEditor, {
       layout: 'narrow', form, onChange: noop, categories: [food], locale: 'en', saving: false, selectorDisabled: false, original: base, error: 'Save broke', onSave: noop, onCancel: noop,
     }));
     expect(html).toContain('Save broke');
+  });
+});
+
+describe('delete confirm', () => {
+  type Node = React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; variant?: string; onOpenChange?: (o: boolean) => void; initialFocus?: unknown; ref?: unknown }>;
+  const walk = (n: React.ReactNode, out: Node[] = []): Node[] => {
+    React.Children.forEach(n, c => { if (React.isValidElement(c)) { out.push(c as Node); walk((c as Node).props.children, out); } });
+    return out;
+  };
+  function setup() {
+    const onConfirm = vi.fn(), onCancel = vi.fn();
+    const cancelRef = React.createRef<HTMLButtonElement>();
+    const root = DeleteConfirm({ open: true, description: 'Lunch', amount: '1.00', kind: 'expense', title: 'T', message: 'M', deleteLabel: 'Delete', cancelLabel: 'Cancel', cancelRef, onConfirm, onCancel }) as Node;
+    const keys = walk(root.props.children).filter(e => e.props.onClick);
+    return { onConfirm, onCancel, cancelRef, root, danger: keys.find(k => k.props.variant === 'danger')!, cancel: keys.find(k => k.props.variant !== 'danger')! };
+  }
+
+  it('only the danger Key confirms; Cancel, Escape and backdrop never do', () => {
+    const s = setup();
+    s.cancel.props.onClick!();
+    s.root.props.onOpenChange!(false);
+    expect(s.onConfirm).not.toHaveBeenCalled();
+    expect(s.onCancel).toHaveBeenCalledTimes(2);
+    s.danger.props.onClick!();
+    expect(s.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('initial focus goes to Cancel, not the danger key', () => {
+    const s = setup();
+    expect(s.root.props.initialFocus).toBe(s.cancelRef);
+    expect(s.cancel.props.ref).toBe(s.cancelRef);
+    expect(s.danger.props.ref).toBeUndefined();
   });
 });

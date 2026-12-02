@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 import { cn } from '@/lib/cn';
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'ink' | 'plain' | 'danger' };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'ink' | 'plain' | 'danger'; ref?: Ref<HTMLButtonElement> };
 
 export function Key({ variant = 'plain', type = 'button', className, ...rest }: Props) {
   return (

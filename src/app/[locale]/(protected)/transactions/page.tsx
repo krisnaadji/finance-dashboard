@@ -216,6 +216,7 @@ export default function TransactionsPage() {
             isGroup={group}
             layout={narrow ? 'narrow' : 'wide'}
             filtered={hasActiveFilters}
+            partialEdges={total > rows.length}
             onClearFilters={clearFilters}
           />
         </Panel>

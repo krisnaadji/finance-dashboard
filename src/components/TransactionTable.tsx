@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { TransactionEditor, type EditForm } from '@/components/TransactionEditor';
 import { Amount } from '@/components/dashboard/Section';
@@ -38,9 +38,15 @@ interface Props {
   /** Filters are active: the empty state offers a way out. */
   filtered?: boolean;
   onClearFilters?: () => void;
+  /** More rows exist than are shown: the first and last day may be cut, so their totals are not shown. */
+  partialEdges?: boolean;
 }
 
 const icon = { viewBox: '0 0 20 20', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+/** Accessible name for a row: description, else category, else date. */
+function rowLabelOf(txn: Transaction, locale: CategoryLocale, fallback: string) {
+  return (txn.description ?? '').trim() || (txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : '') || formatDate(txn.date, locale) || fallback;
+}
 const tone = (id: string) => ([...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 6) as 0 | 1 | 2 | 3 | 4 | 5;
 
 /** Same shape as a final row (avatar-less), so loading does not shift the layout. */
@@ -62,13 +68,34 @@ export function TransactionSkeleton() {
   );
 }
 
+interface DeleteConfirmProps {
+  open: boolean; description: string; amount: string; kind: 'income' | 'expense';
+  title: string; message: string; deleteLabel: string; cancelLabel: string;
+  cancelRef: RefObject<HTMLButtonElement | null>;
+  onConfirm: () => void; onCancel: () => void;
+}
+
+/** The only path to a DELETE request: its danger Key. Focus starts on Cancel so Enter never deletes by accident. */
+export function DeleteConfirm({ open, description, amount, kind, title, message, deleteLabel, cancelLabel, cancelRef, onConfirm, onCancel }: DeleteConfirmProps) {
+  return (
+    <Sheet open={open} onOpenChange={o => { if (!o) onCancel(); }} title={title} initialFocus={cancelRef}>
+      <p className="mb-4 text-sm">{message}</p>
+      <p className="mb-4 flex min-w-0 items-center gap-2 text-sm text-muted"><span className="min-w-0 flex-1 truncate">{description}</span><Amount value={amount} kind={kind} className="text-sm" /></p>
+      <div className="flex gap-2">
+        <Key variant="danger" className="flex-1" onClick={onConfirm}>{deleteLabel}</Key>
+        <Key ref={cancelRef} className="flex-1" onClick={onCancel}>{cancelLabel}</Key>
+      </div>
+    </Sheet>
+  );
+}
+
 function DayTotal({ total }: { total: string }) {
   const value = cents(total);
   if (value === 0n) return <span data-day-total className="text-sm font-medium tabular-nums whitespace-nowrap">{formatIDR('0.00')}</span>;
   return <span data-day-total><Amount value={total.replace('-', '')} kind={value < 0n ? 'expense' : 'income'} className="text-sm" /></span>;
 }
 
-export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters }: Props) {
+export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, partialEdges }: Props) {
   const t = useTranslations('transactions');
   const h = useTranslations('hierarchy');
   const locale = useLocale() as CategoryLocale;
@@ -83,6 +110,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
   const editRevision = useRef(0);
   const catalogAccount = useRef('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState<Transaction | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<EditForm>({
@@ -163,6 +191,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
       </div>
     );
 
+  const label = (txn: Transaction) => rowLabelOf(txn, locale, txn.id);
   const original = transactions.find(txn => txn.id === editing);
   const history = [original?.parent, original?.categories].filter((c): c is Category => !!c && !cats.some(option => option.id === c.id));
   const editor = (id: string, as: 'wide' | 'narrow') => (
@@ -183,7 +212,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
           <header className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft px-1">
             <h3 className="min-w-0 truncate text-xs font-medium text-muted">{formatDate(group.date, locale)}</h3>
             <span className="sr-only">{t('dayTotal')}</span>
-            <DayTotal total={group.total} />
+            {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && <DayTotal total={group.total} />}
           </header>
           <ul>
             {group.rows.map(txn => (
@@ -208,11 +237,11 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
                     <div className="flex shrink-0 flex-col items-end gap-1 md:flex-row md:items-center md:gap-3">
                       <Amount value={txn.amount} kind={txn.type === 'income' ? 'income' : 'expense'} className="text-sm" />
                       <div className="flex gap-1">
-                        <Key onClick={() => startEdit(txn)} aria-label={t('editRow', { description: txn.description })} className="size-11 px-0!">
+                        <Key onClick={() => startEdit(txn)} aria-label={t('editRow', { description: label(txn) })} className="size-11 px-0!">
                           <svg {...icon}><path d="M3 17h3.5L16 7.5 12.5 4 3 13.5V17zM10.5 6l3.5 3.5" /></svg>
                         </Key>
                         {isOwner !== false && (
-                          <Key onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: txn.description })} className="size-11 px-0!">
+                          <Key onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: label(txn) })} className="size-11 px-0!">
                             <svg {...icon}><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" /></svg>
                           </Key>
                         )}
@@ -226,16 +255,12 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
         </section>
       ))}
       {editing && layout === 'narrow' && editor(editing, 'narrow')}
-      <Sheet open={!!confirming} onOpenChange={o => { if (!o) setConfirming(null); }} title={t('deleteConfirmTitle')}>
-        <p className="mb-4 text-sm">{t('confirmDelete')}</p>
-        {confirming && <p className="mb-4 flex min-w-0 items-center gap-2 text-sm text-muted"><span className="min-w-0 flex-1 truncate">{confirming.description}</span><Amount value={confirming.amount} kind={confirming.type === 'income' ? 'income' : 'expense'} className="text-sm" /></p>}
-        <div className="flex gap-2">
-          <Key variant="danger" className="flex-1" onClick={() => { const id = confirming?.id; setConfirming(null); if (id) handleDelete(id); }}>
-            {t('delete')}
-          </Key>
-          <Key className="flex-1" onClick={() => setConfirming(null)}>{h('cancel')}</Key>
-        </div>
-      </Sheet>
+      <DeleteConfirm
+        open={!!confirming} description={confirming?.description ?? ''} amount={confirming?.amount ?? '0.00'} kind={confirming?.type === 'income' ? 'income' : 'expense'}
+        title={t('deleteConfirmTitle')} message={t('confirmDelete')} deleteLabel={t('delete')} cancelLabel={h('cancel')} cancelRef={cancelRef}
+        onCancel={() => setConfirming(null)}
+        onConfirm={() => { const id = confirming?.id; setConfirming(null); if (id) handleDelete(id); }}
+      />
     </div>
   );
 }

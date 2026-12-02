@@ -69,5 +69,5 @@ export function TransactionEditor({ layout, form, onChange, categories, original
     </fieldset>
   );
   if (!narrow) return body;
-  return <Sheet open onOpenChange={o => { if (!o) onCancel(); }} title={t('editTitle')}>{body}</Sheet>;
+  return <Sheet open onOpenChange={o => { if (!o && !saving) onCancel(); }} title={t('editTitle')}>{body}</Sheet>;
 }
