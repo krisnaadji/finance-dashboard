@@ -8,7 +8,7 @@ export function Key({ variant = 'plain', type = 'button', className, ...rest }: 
     <button
       type={type}
       className={cn(
-        'key inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-medium',
+        'key inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-4 text-sm font-medium',
         variant === 'ink' && 'key-ink',
         variant === 'danger' && 'key-danger',
         className,

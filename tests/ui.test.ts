@@ -23,6 +23,12 @@ describe('ui primitives', () => {
     expect(cls(ink)).not.toBe(cls(plain));
   });
 
+  it('Key meets the 44px touch target in both axes', () => {
+    const classes = cls(renderToStaticMarkup(h(Key, {}, 'x')))!.split(' ');
+    expect(classes).toContain('min-h-11');
+    expect(classes).toContain('min-w-11');
+  });
+
   it('Skeleton is hidden from assistive tech', () => {
     const html = renderToStaticMarkup(h(Skeleton, {}));
     expect(html).toContain('data-skeleton');
