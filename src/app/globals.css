@@ -1,5 +1,6 @@
 /* src/app/globals.css */
 @import 'tailwindcss';
+@import '../styles/tokens.css';
 
 :root {
   /* Elevated Glass Design Tokens */
