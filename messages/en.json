@@ -5,7 +5,12 @@
     "transactionsShort": "Txn",
     "accounts": "Accounts",
     "categories": "Categories",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "fold": "Collapse sidebar",
+    "unfold": "Expand sidebar",
+    "primary": "Main navigation"
   },
   "summary": {
     "title": "Dashboard",

@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Paths migrated to the Keycap design system. Later tasks append here.
-export const MIGRATED = ['src/ui'];
+export const MIGRATED = [
+  'src/ui',
+  'src/components/shell',
+  'src/components/AccountSwitcher.tsx',
+  'src/components/LanguageSwitcher.tsx',
+  'src/components/SignOutButton.tsx',
+];
 
 const FORBIDDEN: Array<[string, RegExp]> = [
   ['hex colour', /#[0-9a-fA-F]{3,8}\b/],

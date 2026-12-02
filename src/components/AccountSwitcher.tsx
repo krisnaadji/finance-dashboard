@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Key } from '@/ui/Key';
 
 interface Account {
   id: string;
@@ -93,7 +94,7 @@ export function AccountSwitcher() {
     };
   }, []);
 
-  if (loadError) return <div role="alert" className="p-2 text-sm text-red-300">{h('loadFailed')} <button type="button" onClick={loadAccounts} className="rounded border border-white/20 px-3 text-white focus-visible:outline-emerald-400">{h('retry')}</button></div>;
+  if (loadError) return <div role="alert" className="flex flex-col gap-2 p-2 text-sm text-expense">{h('loadFailed')} <Key onClick={loadAccounts}>{h('retry')}</Key></div>;
   if (!accounts.length) return null;
 
   function handleChange(id: string) {
@@ -108,16 +109,16 @@ export function AccountSwitcher() {
 
   return (
     <div className="px-1">
-      <label htmlFor="account-switcher" className="block text-[10px] font-medium text-white/30 uppercase tracking-widest mb-1.5 px-2">
+      <label htmlFor="account-switcher" className="mb-1.5 block px-2 text-[10px] font-medium uppercase tracking-widest text-muted">
         {t('title')}
       </label>
       <select id="account-switcher"
         value={current}
         onChange={(e) => handleChange(e.target.value)}
-        className="w-full bg-white/[0.06] border border-white/[0.08] text-white text-sm rounded-lg px-3 py-2 appearance-none cursor-pointer hover:bg-white/[0.1] transition-colors focus-visible:outline-emerald-400"
+        className="well min-h-11 cursor-pointer px-3 text-sm"
       >
         {accounts.map((a) => (
-          <option key={a.id} value={a.id} className="bg-[#1a1a1f] text-white">
+          <option key={a.id} value={a.id}>
             {a.name}
           </option>
         ))}

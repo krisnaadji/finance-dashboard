@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Key } from '@/ui/Key';
 
 export function SignOutButton() {
   const supabase = createClient();
@@ -15,14 +16,11 @@ export function SignOutButton() {
   }
 
   return (
-    <button
-      onClick={signOut}
-      type="button"
-      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-white/40
-        hover:text-white/70 hover:bg-white/[0.06] transition-all duration-150 w-full text-left"
-    >
-      <span className="text-xs">⎋</span>
-      {t('signOut')}
-    </button>
+    <Key onClick={signOut} aria-label={t('signOut')} className="w-full">
+      <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+        <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />
+      </svg>
+      <span className="fold-hide">{t('signOut')}</span>
+    </Key>
   );
 }

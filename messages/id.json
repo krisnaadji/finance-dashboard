@@ -5,7 +5,12 @@
     "transactionsShort": "Transaksi",
     "accounts": "Akun",
     "categories": "Kategori",
-    "signOut": "Keluar"
+    "signOut": "Keluar",
+    "menu": "Buka menu",
+    "close": "Tutup menu",
+    "fold": "Ciutkan sidebar",
+    "unfold": "Perluas sidebar",
+    "primary": "Navigasi utama"
   },
   "summary": {
     "title": "Dasbor",
