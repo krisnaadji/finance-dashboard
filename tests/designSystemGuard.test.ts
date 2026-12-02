@@ -14,6 +14,10 @@ export const MIGRATED = [
   'src/components/AddTransactionModal.tsx',
   'src/components/PeriodControl.tsx',
   'src/components/CategorySelector.tsx',
+  'src/components/TransactionTable.tsx',
+  'src/components/TransactionEditor.tsx',
+  'src/app/[locale]/(protected)/transactions',
+  'src/lib/use-is-narrow.ts',
 ];
 
 const FORBIDDEN: Array<[string, RegExp]> = [

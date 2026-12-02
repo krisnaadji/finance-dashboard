@@ -72,6 +72,10 @@
   box-shadow: 0 2px 0 var(--btn-edge-1);
 }
 
+/* Full-width segmented control: options share the row and may shrink (360px). */
+.seg-fill { display: flex; width: 100%; min-width: 0; box-sizing: border-box; }
+.seg-fill .seg-item { flex: 1; min-width: 0; padding-inline: 0.5rem; }
+
 .chip {
   background: var(--well);
   color: var(--text);

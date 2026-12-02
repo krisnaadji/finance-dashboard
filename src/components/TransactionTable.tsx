@@ -1,10 +1,17 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CategorySelector } from '@/components/CategorySelector';
-import { categoryPath, type Category, type CategoryLocale, type CategoryType } from '@/lib/categories';
+import { TransactionEditor, type EditForm } from '@/components/TransactionEditor';
+import { Amount } from '@/components/dashboard/Section';
+import { categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import { formatIDR, formatDate } from '@/lib/utils';
+import { groupByDate } from '@/lib/group-by-date';
+import { cents } from '@/lib/money';
 import { useAccountId } from '@/components/AccountSwitcher';
+import { Chip } from '@/ui/Chip';
+import { Key } from '@/ui/Key';
+import { Sheet } from '@/ui/Sheet';
+import { Skeleton } from '@/ui/Skeleton';
 
 interface Transaction {
   id: string;
@@ -26,9 +33,42 @@ interface Props {
   onUpdate: (txn: Transaction) => void;
   isOwner?: boolean;
   isGroup?: boolean;
+  /** wide: inline editor in the row. narrow: edit form in a Sheet. The page derives it from useIsNarrow(). */
+  layout?: 'wide' | 'narrow';
+  /** Filters are active: the empty state offers a way out. */
+  filtered?: boolean;
+  onClearFilters?: () => void;
 }
 
-export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup }: Props) {
+const icon = { viewBox: '0 0 20 20', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+const tone = (id: string) => ([...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 6) as 0 | 1 | 2 | 3 | 4 | 5;
+
+/** Same shape as a final row (avatar-less), so loading does not shift the layout. */
+export function TransactionSkeleton() {
+  return (
+    <div aria-hidden="true">
+      {[0, 1].map(g => (
+        <div key={g} className="mb-2">
+          <Skeleton className="mb-1 h-8 w-full" />
+          {[0, 1, 2].map(i => (
+            <div key={i} className="flex min-h-16 items-center gap-3 py-2">
+              <div className="min-w-0 flex-1"><Skeleton className="mb-2 h-4 w-3/5" /><Skeleton className="h-3 w-2/5" /></div>
+              <Skeleton className="h-5 w-24 shrink-0" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DayTotal({ total }: { total: string }) {
+  const value = cents(total);
+  if (value === 0n) return <span data-day-total className="text-sm font-medium tabular-nums whitespace-nowrap">{formatIDR('0.00')}</span>;
+  return <span data-day-total><Amount value={total.replace('-', '')} kind={value < 0n ? 'expense' : 'income'} className="text-sm" /></span>;
+}
+
+export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters }: Props) {
   const t = useTranslations('transactions');
   const h = useTranslations('hierarchy');
   const locale = useLocale() as CategoryLocale;
@@ -43,8 +83,9 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
   const editRevision = useRef(0);
   const catalogAccount = useRef('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Transaction | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({
+  const [editForm, setEditForm] = useState<EditForm>({
     description: '',
     amount: '',
     type: 'expense',
@@ -52,10 +93,11 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
     category_id: '',
   });
   const [saving, setSaving] = useState(false);
+  const groups = useMemo(() => groupByDate(transactions), [transactions]);
 
   useEffect(() => {
     if (catalogAccount.current !== accountId) {
-      catalogAccount.current = accountId; editRevision.current++; setEditing(null); setCats([]); setError(''); setSaving(false); setDeleting(null);
+      catalogAccount.current = accountId; editRevision.current++; setEditing(null); setCats([]); setError(''); setSaving(false); setDeleting(null); setConfirming(null);
     }
     if (!accountId) return;
     const controller = new AbortController(); setCatalogLoading(true); setCatalogError(false);
@@ -102,8 +144,8 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
     finally { if (account === currentAccount.current && revision === editRevision.current) setSaving(false); }
   }
 
+  // The native confirm() is replaced by a Sheet; everything after the user's yes is unchanged.
   async function handleDelete(id: string) {
-    if (!confirm(t('confirmDelete'))) return;
     const account = accountId; setDeleting(id); setError('');
     try {
       const response = await fetch('/api/transactions/' + id, { method: 'DELETE' });
@@ -114,178 +156,86 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
   }
 
   if (!transactions.length)
-    return <p className="text-center text-white/30 py-12 text-sm">{t('empty')}</p>;
-
-  const inp =
-    'bg-white/[0.06] border border-white/[0.1] text-white rounded-lg px-2 py-1.5 text-sm w-full box-border focus-visible:outline-emerald-400';
-
-  // Shared edit form JSX used in both mobile and desktop.
-  // Keep this as a render helper, not a nested component, so inputs are not
-  // remounted on every keystroke and mobile keyboards keep focus.
-  function renderEditForm(id: string, mobile?: boolean) {
-    const original = transactions.find(txn => txn.id === id);
-    const history = [original?.parent, original?.categories].filter((c): c is Category => !!c && !cats.some(option => option.id === c.id));
-    return <fieldset disabled={saving} className={mobile ? 'space-y-2 w-full' : 'flex flex-wrap gap-2 items-center'}>
-      <label className={mobile ? 'block w-full' : 'block flex-1 min-w-40'}><span className="sr-only">{t('description')}</span>
-        <input className={inp} placeholder={t('description')} value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} />
-      </label>
-      <label className={mobile ? 'block w-full' : 'block w-32'}><span className="sr-only">{t('amount')}</span>
-        <input className={inp} placeholder={t('amount')} inputMode="decimal" value={editForm.amount} onChange={e => setEditForm(f => ({ ...f, amount: e.target.value }))} />
-      </label>
-      <label className={mobile ? 'block w-full' : 'block w-36'}><span className="sr-only">{t('date')}</span>
-        <input className={inp} type="date" style={{ colorScheme: 'dark', maxWidth: '100%', appearance: 'none' }} value={editForm.date} onChange={e => setEditForm(f => ({ ...f, date: e.target.value }))} />
-      </label>
-      <label className={mobile ? 'block w-full' : 'block w-28'}><span className="sr-only">{t('type')}</span>
-        <select className={inp} value={editForm.type} onChange={e => setEditForm(f => ({ ...f, type: e.target.value, category_id: '' }))}>
-          <option value="expense" className="bg-[#1a1a1f]">{t('expense')}</option>
-          <option value="income" className="bg-[#1a1a1f]">{t('income')}</option>
-        </select>
-      </label>
-      <CategorySelector categories={[...cats, ...history]} type={editForm.type as CategoryType} value={editForm.category_id || null} onChange={value => setEditForm(f => ({ ...f, category_id: value ?? '' }))} locale={locale} historicalValue={original?.categories} disabled={saving || catalogLoading || catalogError} />
-      <div className="flex gap-2">
-        <button type="button" onClick={() => saveEdit(id)} disabled={saving} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm text-white disabled:opacity-40 focus-visible:outline-emerald-400">{h(saving ? 'saving' : 'save')}</button>
-        <button type="button" onClick={() => { editRevision.current++; setEditing(null); }} className="rounded-lg bg-white/[0.06] px-3 py-1.5 text-sm text-white/60 focus-visible:outline-emerald-400">{h('cancel')}</button>
+    return (
+      <div className="flex flex-col items-center gap-3 py-12 text-center">
+        <p className="text-sm text-muted">{filtered ? t('emptyFiltered') : t('empty')}</p>
+        {filtered && onClearFilters && <Key onClick={onClearFilters}>{t('clearFilters')}</Key>}
       </div>
-    </fieldset>;
-  }
+    );
+
+  const original = transactions.find(txn => txn.id === editing);
+  const history = [original?.parent, original?.categories].filter((c): c is Category => !!c && !cats.some(option => option.id === c.id));
+  const editor = (id: string, as: 'wide' | 'narrow') => (
+    <TransactionEditor
+      layout={as} form={editForm} onChange={setEditForm} categories={[...cats, ...history]} original={original} locale={locale}
+      saving={saving} selectorDisabled={saving || catalogLoading || catalogError} error={error}
+      onSave={() => saveEdit(id)} onCancel={() => { editRevision.current++; setEditing(null); }}
+    />
+  );
 
   return (
     <div>
-      {error && <p role="alert" className="p-3 text-red-300">{error}</p>}
-      {catalogLoading && editing && <p role="status" className="p-3 text-white/70">{h('loading')}</p>}
-      {catalogError && <div role="alert" className="p-3 text-red-300">{h('loadFailed')} <button type="button" onClick={() => setCatalogTick(n => n + 1)} className="rounded border border-white/20 px-3 text-white focus-visible:outline-emerald-400">{h('retry')}</button></div>}
-      {/* ── MOBILE: card view ── */}
-      <div className="md:hidden divide-y divide-white/[0.06]">
-        {transactions.map((txn) => (
-          <div key={txn.id} className="p-4">
-            {editing === txn.id ? (
-              renderEditForm(txn.id, true)
-            ) : (
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-white text-sm truncate">{txn.description}</p>
-                  <p className="text-xs text-white/40 mt-0.5">
-                    {formatDate(txn.date, locale)} · {txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : h('uncategorized')}
-                  </p>
-                  {isGroup && txn.recorded_by_name && (
-                    <p className="text-[10px] text-white/25 mt-0.5">by {txn.recorded_by_name}</p>
-                  )}
-                  {isGroup && txn.edited_by_name && (
-                    <p className="text-[10px] text-white/20 mt-0.5">
-                      edited by {txn.edited_by_name}
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  <span
-                    className={
-                      'text-sm font-semibold ' +
-                      (txn.type === 'income' ? 'text-emerald-400' : 'text-red-400')
-                    }
-                  >
-                    {txn.type === 'income' ? '+' : '-'}
-                    {formatIDR(txn.amount)}
-                  </span>
-                  <div className="flex gap-2">
-                    <>
-                        <button
-                          onClick={() => startEdit(txn)}
-                          className="text-xs text-white/30 hover:text-white/60 focus-visible:outline-emerald-400"
-                        >
-                          {t('edit')}
-                        </button>
-                        {isOwner !== false && <button
-                          onClick={() => handleDelete(txn.id)}
-                          disabled={deleting === txn.id}
-                          className="text-xs text-red-400/60 hover:text-red-400 disabled:opacity-40 focus-visible:outline-emerald-400"
-                        >
-                          {deleting === txn.id ? '...' : t('delete')}
-                        </button>}
-                    </>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* ── DESKTOP: table view ── */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b border-white/[0.08]">
-            <tr>
-              {[t('date'), t('description'), t('category'), t('type'), t('amount'), ''].map((h) => (
-                <th
-                  key={h}
-                  className="text-left py-3 px-4 text-[11px] font-medium text-white/30 uppercase tracking-wider"
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map((txn) => (
-              <tr key={txn.id} className="border-b border-white/[0.04] hover:bg-white/[0.03]">
-                {editing === txn.id ? (
-                  <td colSpan={6} className="px-4 py-3">
-                    {renderEditForm(txn.id)}
-                  </td>
-                ) : (
-                  <>
-                    <td className="px-4 py-3 text-white/40 text-xs whitespace-nowrap">
-                      {formatDate(txn.date, locale)}
-                    </td>
-                    <td className="px-4 py-3 text-white/80 font-medium">{txn.description}</td>
-                    <td className="px-4 py-3 text-white/40">{txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : h('uncategorized')}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={
-                          'rounded-full px-2 py-0.5 text-xs font-medium ' +
-                          (txn.type === 'income'
-                            ? 'bg-emerald-500/10 text-emerald-400'
-                            : 'bg-red-500/10 text-red-400')
-                        }
-                      >
-                        {txn.type === 'income' ? t('income') : t('expense')}
+      {error && !(editing && layout === 'narrow') && <p role="alert" className="p-3 text-sm text-accent-text">{error}</p>}
+      {catalogLoading && editing && <p role="status" className="p-3 text-sm text-muted">{h('loading')}</p>}
+      {catalogError && <div role="alert" className="flex flex-wrap items-center gap-3 p-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
+      {groups.map((group, gi) => (
+        <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)} className="mb-2 last:mb-0">
+          <header className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft px-1">
+            <h3 className="min-w-0 truncate text-xs font-medium text-muted">{formatDate(group.date, locale)}</h3>
+            <span className="sr-only">{t('dayTotal')}</span>
+            <DayTotal total={group.total} />
+          </header>
+          <ul>
+            {group.rows.map(txn => (
+              <li key={txn.id} className="border-b border-line-soft px-1 py-2 last:border-b-0">
+                {editing === txn.id && layout === 'wide' ? editor(txn.id, 'wide') : (
+                  <div className="flex items-start gap-3">
+                    {isGroup && txn.recorded_by_name && (
+                      <span data-avatar aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-well text-xs font-medium text-muted">
+                        {txn.recorded_by_name.trim().charAt(0).toUpperCase()}
                       </span>
-                    </td>
-                    <td
-                      className={
-                        'px-4 py-3 font-medium whitespace-nowrap ' +
-                        (txn.type === 'income' ? 'text-emerald-400' : 'text-red-400')
-                      }
-                    >
-                      {txn.type === 'income' ? '+' : '-'}
-                      {formatIDR(txn.amount)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <>
-                          <div className="flex gap-3">
-                            <button
-                              onClick={() => startEdit(txn)}
-                              className="text-xs text-white/30 hover:text-white/60"
-                            >
-                              {t('edit')}
-                            </button>
-                            {isOwner !== false && <button
-                              onClick={() => handleDelete(txn.id)}
-                              disabled={deleting === txn.id}
-                              className="text-xs text-red-400/60 hover:text-red-400 disabled:opacity-40"
-                            >
-                              {deleting === txn.id ? '...' : t('delete')}
-                            </button>}
-                          </div>
-                      </>
-                    </td>
-                  </>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{txn.description}</p>
+                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <Chip tone={txn.categories ? tone(txn.categories.id) : 5}>
+                          {txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : h('uncategorized')}
+                        </Chip>
+                        {isGroup && txn.recorded_by_name && <span className="text-xs text-muted">{t('recordedBy', { name: txn.recorded_by_name })}</span>}
+                        {isGroup && txn.edited_by_name && <span className="text-xs text-muted">{t('editedBy', { name: txn.edited_by_name })}</span>}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1 md:flex-row md:items-center md:gap-3">
+                      <Amount value={txn.amount} kind={txn.type === 'income' ? 'income' : 'expense'} className="text-sm" />
+                      <div className="flex gap-1">
+                        <Key onClick={() => startEdit(txn)} aria-label={t('editRow', { description: txn.description })} className="size-11 px-0!">
+                          <svg {...icon}><path d="M3 17h3.5L16 7.5 12.5 4 3 13.5V17zM10.5 6l3.5 3.5" /></svg>
+                        </Key>
+                        {isOwner !== false && (
+                          <Key onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: txn.description })} className="size-11 px-0!">
+                            <svg {...icon}><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" /></svg>
+                          </Key>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </tr>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        </section>
+      ))}
+      {editing && layout === 'narrow' && editor(editing, 'narrow')}
+      <Sheet open={!!confirming} onOpenChange={o => { if (!o) setConfirming(null); }} title={t('deleteConfirmTitle')}>
+        <p className="mb-4 text-sm">{t('confirmDelete')}</p>
+        {confirming && <p className="mb-4 flex min-w-0 items-center gap-2 text-sm text-muted"><span className="min-w-0 flex-1 truncate">{confirming.description}</span><Amount value={confirming.amount} kind={confirming.type === 'income' ? 'income' : 'expense'} className="text-sm" /></p>}
+        <div className="flex gap-2">
+          <Key variant="danger" className="flex-1" onClick={() => { const id = confirming?.id; setConfirming(null); if (id) handleDelete(id); }}>
+            {t('delete')}
+          </Key>
+          <Key className="flex-1" onClick={() => setConfirming(null)}>{h('cancel')}</Key>
+        </div>
+      </Sheet>
     </div>
   );
 }

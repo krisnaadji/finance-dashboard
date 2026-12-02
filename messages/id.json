@@ -39,7 +39,21 @@
     "exportCsv": "Ekspor CSV",
     "exporting": "Menyiapkan CSV...",
     "exportFailed": "Transaksi tidak dapat diekspor. Coba lagi dengan filter saat ini.",
-    "exportLimitExceeded": "Ekspor terlalu besar. Persempit rentang tanggal atau filter, lalu coba lagi."
+    "exportLimitExceeded": "Ekspor terlalu besar. Persempit rentang tanggal atau filter, lalu coba lagi.",
+    "searchButton": "Cari",
+    "go": "Buka",
+    "clearFilters": "Hapus filter",
+    "emptyFiltered": "Tidak ada transaksi yang cocok dengan filter ini",
+    "recordedBy": "oleh {name}",
+    "editedBy": "diedit oleh {name}",
+    "pageOf": "dari {total}",
+    "allSizes": "Semua",
+    "editTitle": "Edit transaksi",
+    "editRow": "Edit {description}",
+    "deleteRow": "Hapus {description}",
+    "deleteConfirmTitle": "Hapus transaksi",
+    "dayTotal": "Total hari",
+    "list": "Daftar transaksi"
   },
   "addTransaction": {
     "title": "Tambah Transaksi",

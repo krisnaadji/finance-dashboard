@@ -2,12 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId, useAccountRole, useAccountType } from '@/components/AccountSwitcher';
-import { TransactionTable } from '@/components/TransactionTable';
+import { TransactionTable, TransactionSkeleton } from '@/components/TransactionTable';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
 import { PeriodControl, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
-import { GlowBadge } from '@/components/ui/GlowBadge';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { GlassButton } from '@/components/ui/GlassButton';
+import { Panel } from '@/ui/Panel';
+import { Key } from '@/ui/Key';
+import { Input, Select } from '@/ui/Field';
+import { Segmented } from '@/ui/Segmented';
+import { useIsNarrow } from '@/lib/use-is-narrow';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
 import { parseTransactionFilters } from '@/lib/transaction-filters';
@@ -115,21 +117,22 @@ export default function TransactionsPage() {
   const hasActiveFilters = !!(type || categoryId || search);
   const showPagination = size !== 99999 && totalPages > 1;
   function handleJump() { const n = Number(jumpInput); if (Number.isInteger(n) && n >= 1 && n <= totalPages) setPage(n); setJumpInput(''); }
+  function clearFilters() { setType(''); setCategoryId(''); setDetail(''); setSearch(''); setDraftSearch(''); }
+  const narrow = useIsNarrow();
+  const typeOptions = [{ value: '', label: h('allTypes') }, { value: 'expense', label: t('expense') }, { value: 'income', label: t('income') }];
+  const detailOptions = parent && !parent.parent_id ? categories.filter(c => c.parent_id === parent.id) : [];
+  const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4 gap-2">
-        <h1 className="text-xl font-semibold text-white">{t('title')}</h1>
+    <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="min-w-0 text-xl font-semibold">{t('title')}</h1>
         <div className="flex gap-2">
-          <GlassButton variant="primary" onClick={() => setAddOpen(true)}>
-            + {t('add')}
-          </GlassButton>
-          <GlassButton variant="ghost" onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting}>
-            {t('exportCsv')}
-          </GlassButton>
+          <Key variant="ink" onClick={() => setAddOpen(true)}>+ {t('add')}</Key>
+          <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting}>{t('exportCsv')}</Key>
         </div>
       </div>
-      {exporting && <p className="mb-3 text-sm text-white" role="status" aria-live="polite">{t('exporting')}</p>}
-      {exportError && <p className="mb-3 text-sm text-white" role="alert">{exportError}</p>}
+      {exporting && <p className="mb-3 text-sm" role="status" aria-live="polite">{t('exporting')}</p>}
+      {exportError && <p className="mb-3 text-sm text-accent-text" role="alert">{exportError}</p>}
 
       <AddTransactionModal
         accountId={accountId}
@@ -139,167 +142,93 @@ export default function TransactionsPage() {
       />
 
       {/* Filters */}
-      <GlassCard className="p-3 md:p-4 mb-4">
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-          <PeriodControl
-            accountId={accountId}
-            value={period}
-            onChange={setPeriod}
-            className="w-full"
-          />
-          <div className="flex gap-2 w-full sm:w-auto">
-            <select
-              aria-label={h('type')}
+      <Panel className="mb-4 p-3 md:p-4">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          <PeriodControl accountId={accountId} value={period} onChange={setPeriod} className="w-full sm:col-span-2" />
+          <div className="min-w-0 sm:col-span-2">
+            <Segmented
+              ariaLabel={h('type')}
               value={type}
-              onChange={(e) => {
-                setType(e.target.value);
-                setCategoryId(''); setDetail('');
-              }}
-              className="flex-1 rounded-lg border border-white/[0.1] bg-white/[0.06] text-white px-3 py-1.5 text-sm"
-            >
-              <option value="" className="bg-[#1a1a1f]">
-                {h('allTypes')}
-              </option>
-              <option value="expense" className="bg-[#1a1a1f]">
-                Expense
-              </option>
-              <option value="income" className="bg-[#1a1a1f]">
-                Income
-              </option>
-            </select>
-            <select
-              aria-label={t('category')}
-              value={categoryId}
-              onChange={(e) => { setCategoryId(e.target.value); setDetail(''); }}
-              className="flex-1 rounded-lg border border-white/[0.1] bg-white/[0.06] text-white px-3 py-1.5 text-sm"
-            >
-              <option value="" className="bg-[#1a1a1f]">
-                {h('allCategories')}
-              </option>
-              {filteredCategories.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#1a1a1f]">
-                  {categoryLabel(c, locale)}
-                </option>
-              ))}
-            </select>
+              options={typeOptions}
+              fill
+              onChange={(v) => { setType(v); setCategoryId(''); setDetail(''); }}
+            />
           </div>
-          {parent && !parent.parent_id && <select aria-label={h('subcategory')} value={detail} onChange={e => setDetail(e.target.value)} className="min-w-0 rounded-lg border border-white/[0.1] bg-white/[0.06] text-white px-3 py-1.5 text-sm"><option value="" className="bg-[#1a1a1f]">{h('allDetail')}</option><option value="direct" className="bg-[#1a1a1f]">{h('direct')}</option>{categories.filter(c => c.parent_id === parent.id).map(c => <option key={c.id} value={c.id} className="bg-[#1a1a1f]">{categoryLabel(c, locale)}</option>)}</select>}
-          <div className="flex gap-2 w-full sm:w-auto sm:flex-1 sm:max-w-xs">
-            <input
+          <Select aria-label={t('category')} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setDetail(''); }}>
+            <option value="">{h('allCategories')}</option>
+            {filteredCategories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
+          </Select>
+          {parent && !parent.parent_id && (
+            <Select aria-label={h('subcategory')} value={detail} onChange={e => setDetail(e.target.value)}>
+              <option value="">{h('allDetail')}</option>
+              <option value="direct">{h('direct')}</option>
+              {detailOptions.map(c => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
+            </Select>
+          )}
+          <div className="flex min-w-0 gap-2 sm:col-span-2">
+            <Input
               type="text"
               aria-label={h('search')}
-              placeholder="Search description..."
+              placeholder={h('search')}
               value={draftSearch}
               onChange={(e) => setDraftSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && setSearch(draftSearch)}
-              className="flex-1 rounded-lg border border-white/[0.1] bg-white/[0.06] text-white placeholder:text-white/20 px-3 py-1.5 text-sm"
+              className="flex-1"
             />
-            <button
-              onClick={() => setSearch(draftSearch)}
-              className="rounded-lg bg-white/[0.06] border border-white/[0.1] text-white/60 px-3 py-1.5 text-sm hover:bg-white/[0.1] whitespace-nowrap"
-            >
-              Search
-            </button>
-            {search && (
-              <button
-                onClick={() => {
-                  setSearch('');
-                  setDraftSearch('');
-                }}
-                className="rounded-lg bg-white/[0.06] border border-white/[0.1] text-white/40 px-3 py-1.5 text-sm hover:bg-white/[0.1]"
-              >
-                ✕
-              </button>
-            )}
+            <Key onClick={() => setSearch(draftSearch)}>{t('searchButton')}</Key>
+            {search && <Key aria-label={h('clear')} onClick={() => { setSearch(''); setDraftSearch(''); }}>✕</Key>}
           </div>
         </div>
-      </GlassCard>
+      </Panel>
 
-      {filterNotice && <p role="status" className="mb-3 text-xs text-amber-300">{filterNotice}</p>}
-      {savedNotice && <p role="status" className="mb-3 text-xs text-amber-300">{savedNotice}</p>}
-      {catalogError && <div role="alert" className="mb-3 text-sm text-red-300">{h('loadFailed')} <GlassButton onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</GlassButton></div>}
-      {error && <div role="alert" className="mb-3 text-sm text-red-300">{error} <GlassButton onClick={() => setTick(n => n + 1)}>{h('retry')}</GlassButton></div>}
-      {summary && <div className="mb-3 flex flex-wrap gap-4 text-xs text-white/40"><span>{t('income')}: {formatIDR(summary.income)}</span><span>{t('expense')}: {formatIDR(summary.expense)}</span><span>{h('net')}: {formatIDR(summary.net)}</span></div>}
+      {filterNotice && <p role="status" className="mb-3 text-xs text-accent-text">{filterNotice}</p>}
+      {savedNotice && <p role="status" className="mb-3 text-xs text-accent-text">{savedNotice}</p>}
+      {catalogError && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
+      {error && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{error} <Key onClick={() => setTick(n => n + 1)}>{h('retry')}</Key></div>}
+      {summary && <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular-nums"><span>{t('income')}: {formatIDR(summary.income)}</span><span>{t('expense')}: {formatIDR(summary.expense)}</span><span>{h('net')}: {formatIDR(summary.net)}</span></div>}
       {/* Active filters + result count + page size */}
-      <div className="flex gap-2 mb-3 flex-wrap items-center">
-        {hasActiveFilters && (
-          <>
-            {type && (
-              <GlowBadge
-                color="sky"
-                className="cursor-pointer"
-                onClick={() => {
-                  setType('');
-                  setCategoryId('');
-                }}
-              >
-                {type} ×
-              </GlowBadge>
-            )}
-            {categoryId && (
-              <GlowBadge color="sky" className="cursor-pointer" onClick={() => { setCategoryId(''); setDetail(''); }}>
-                {parent ? categoryPath(parent, categories, locale) : ''} ×
-              </GlowBadge>
-            )}
-            {search && (
-              <GlowBadge
-                color="sky"
-                className="cursor-pointer"
-                onClick={() => {
-                  setSearch('');
-                  setDraftSearch('');
-                }}
-              >
-                &ldquo;{search}&rdquo; ×
-              </GlowBadge>
-            )}
-          </>
-        )}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {type && <Key className="px-3 text-xs" onClick={() => { setType(''); setCategoryId(''); }}>{type === 'income' ? t('income') : t('expense')} ×</Key>}
+        {categoryId && <Key className="px-3 text-xs" onClick={() => { setCategoryId(''); setDetail(''); }}>{parent ? categoryPath(parent, categories, locale) : ''} ×</Key>}
+        {search && <Key className="px-3 text-xs" onClick={() => { setSearch(''); setDraftSearch(''); }}>&ldquo;{search}&rdquo; ×</Key>}
         <div className="ml-auto flex items-center gap-3">
-          <span className="text-xs text-white/30">
-            {total} transaction{total !== 1 ? 's' : ''}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-white/30">Show</span>
-            <select
-              aria-label={h('show')}
-              value={String(size)}
-              onChange={(e) =>
-                setSize(
-                  Number(e.target.value),
-                )
-              }
-              className="rounded-lg border border-white/[0.1] bg-white/[0.06] text-white px-2 py-1 text-xs"
-            >
-              {PAGE_SIZE_OPTIONS.map((s) => (
-                <option key={String(s)} value={String(s)} className="bg-[#1a1a1f]">
-                  {s === 99999 ? 'All' : s}
-                </option>
-              ))}
-            </select>
-          </div>
+          <span className="text-xs text-muted">{h('transactionCount', { count: total })}</span>
+          <label className="flex items-center gap-1.5 text-xs text-muted">
+            <span>{h('show')}</span>
+            <span className="w-24">
+              <Select aria-label={h('show')} value={String(size)} onChange={(e) => setSize(Number(e.target.value))} className="text-xs">
+                {PAGE_SIZE_OPTIONS.map((s) => <option key={String(s)} value={String(s)}>{s === 99999 ? t('allSizes') : s}</option>)}
+              </Select>
+            </span>
+          </label>
         </div>
       </div>
 
-      {loading && <p className="text-white/30 text-sm animate-pulse mb-3">Loading...</p>}
+      {!error && !catalogError && (loading || catalogLoading) && <Panel aria-busy="true" className="p-2 md:p-4"><TransactionSkeleton /></Panel>}
 
-      {!loading && !error && !catalogLoading && !catalogError && params && <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] overflow-hidden"><TransactionTable transactions={rows} onDelete={() => setTick(n => n + 1)} onUpdate={txn => { setSavedNotice(txn.categoryProjectionError ? h('savedCategoryUnavailable') : ''); setTick(n => n + 1); }} isOwner={owner} isGroup={group} /></div>}
+      {showList && (
+        <Panel className="p-2 md:p-4">
+          <TransactionTable
+            transactions={rows}
+            onDelete={() => setTick(n => n + 1)}
+            onUpdate={txn => { setSavedNotice(txn.categoryProjectionError ? h('savedCategoryUnavailable') : ''); setTick(n => n + 1); }}
+            isOwner={owner}
+            isGroup={group}
+            layout={narrow ? 'narrow' : 'wide'}
+            filtered={hasActiveFilters}
+            onClearFilters={clearFilters}
+          />
+        </Panel>
+      )}
 
       {/* Pagination */}
       {showPagination && (
-        <div className="flex items-center justify-between mt-4 gap-3 flex-wrap">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="rounded-lg bg-white/[0.06] border border-white/[0.1] text-white/60 px-4 py-1.5 text-sm hover:bg-white/[0.1] disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            ← Prev
-          </button>
-
-          {/* Jump to page */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-white/30">Page</span>
-            <input
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <Key onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>← {h('previous')}</Key>
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <span>{h('page')}</span>
+            <span className="w-16">
+            <Input
               type="number"
               aria-label={h('page')}
               min={1}
@@ -308,24 +237,13 @@ export default function TransactionsPage() {
               placeholder={String(page)}
               onChange={(e) => setJumpInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleJump()}
-              className="w-14 rounded-lg border border-white/[0.1] bg-white/[0.06] text-white text-center px-2 py-1 text-xs [appearance:textfield]"
+              className="text-center tabular-nums [appearance:textfield]"
             />
-            <span className="text-xs text-white/30">of {totalPages}</span>
-            <button
-              onClick={handleJump}
-              className="rounded-lg bg-white/[0.06] border border-white/[0.1] text-white/40 px-2.5 py-1 text-xs hover:bg-white/[0.1]"
-            >
-              Go
-            </button>
+            </span>
+            <span className="whitespace-nowrap">{t('pageOf', { total: totalPages })}</span>
+            <Key onClick={handleJump} className="px-3 text-xs">{t('go')}</Key>
           </div>
-
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="rounded-lg bg-white/[0.06] border border-white/[0.1] text-white/60 px-4 py-1.5 text-sm hover:bg-white/[0.1] disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Next →
-          </button>
+          <Key onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>{h('next')} →</Key>
         </div>
       )}
     </div>

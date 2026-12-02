@@ -14,10 +14,10 @@ const child: Category = { ...root, id: 'child', parent_id: root.id, name_id: 'Pe
 const transaction = { id: 'txn', date: '2026-10-17', description: 'Vet', amount: '200.00', category_id: child.id, type: 'expense', categories: child, parent: root };
 
 describe('hierarchy presentation', () => {
-  it('shows member edit controls while keeping deletion owner-only on both layouts', () => {
+  it('shows member edit controls while keeping deletion owner-only in the single list', () => {
     const html = renderToStaticMarkup(React.createElement(TransactionTable, { transactions: [transaction], onDelete: () => {}, onUpdate: () => {}, isOwner: false }));
-    expect(html.match(/>edit<\/button>/g)).toHaveLength(2);
-    expect(html).not.toContain('>delete</button>');
+    expect(html.match(/aria-label="editRow"/g)).toHaveLength(1);
+    expect(html).not.toContain('deleteRow');
     expect(html).toContain('Pets / Care');
   });
 
