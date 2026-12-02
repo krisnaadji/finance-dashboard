@@ -157,7 +157,7 @@ export function AddTransactionModal({ accountId, open, onClose, onCreated }: Pro
 
   const label = 'mb-1 block text-xs text-muted';
   return (
-    <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={t('title')}>
+    <Sheet open={open} onOpenChange={(o) => { if (!o && !saving) onClose(); }} title={t('title')}>
       {/* Budget warning banner (shown after a successful save) */}
       {warning && successTxn && (
         <div role="status" className="mb-4 rounded-control bg-accent-soft p-3 text-sm text-accent-text">
@@ -213,7 +213,7 @@ export function AddTransactionModal({ accountId, open, onClose, onCreated }: Pro
           {error && <p role="alert" className="rounded-control bg-accent-soft px-3 py-2 text-sm text-accent-text">{error}</p>}
 
           <div className="flex justify-end gap-2 pt-2">
-            <Key onClick={onClose}>{t('cancel')}</Key>
+            <Key onClick={onClose} disabled={saving}>{t('cancel')}</Key>
             <Key type="submit" variant="ink" disabled={saving}>{saving ? t('saving') : t('save')}</Key>
           </div>
         </fieldset></form>
