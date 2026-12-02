@@ -45,7 +45,7 @@ export function CyclePanel({ summary, from, to, end = to, today, loading, error,
               </p>
               <p className="mt-1 text-sm text-muted">{p('range', { from: formatDate(from, locale), to: formatDate(to, locale) })}</p>
               {pos && (
-                <div className="mt-4">
+                <div className="mt-4 min-h-8">
                   {knownEnd && (
                     <div data-track aria-hidden className="relative mb-2">
                       <div className="track h-2">
@@ -89,8 +89,10 @@ function CycleSkeleton() {
       <div>
         <Skeleton className="h-12 w-56 max-w-full md:h-14" />
         <Skeleton className="mt-2 h-4 w-44" />
-        <Skeleton className="mt-4 h-2 w-full rounded-full" />
-        <Skeleton className="mt-2 h-3 w-24" />
+        <div className="mt-4 min-h-8">
+          <Skeleton className="h-2 w-full rounded-full" />
+          <Skeleton className="mt-2 h-3 w-24" />
+        </div>
       </div>
       <div className="space-y-2">
         <Skeleton className="h-11 w-full" />
