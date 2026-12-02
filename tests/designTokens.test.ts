@@ -23,6 +23,29 @@ describe('keycap tokens contrast', () => {
     expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each([
+    ['text-muted', 'side'],
+    ['text-muted', 'pressed'],
+    ['expense', 'side'],
+    ['accent-text', 'ground'],
+    ['accent-text', 'well'],
+    ['accent-text', 'side'],
+  ])('%s on %s >= 4.5 (used pair)', (fg, bg) => {
+    expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(['well', 'side', 'ground'])('accent focus ring on %s >= 3', (bg) => {
+    expect(contrastRatio(token('accent'), token(bg))).toBeGreaterThanOrEqual(3)
+  })
+
+  it('field-border on side >= 3', () => {
+    expect(contrastRatio(token('field-border'), token('side'))).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each([1, 2, 3, 4, 5, 6])('cat-%i on well >= 3', (i) => {
+    expect(contrastRatio(token(`cat-${i}`), token('well'))).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(['key-ink', 'expense'])('on-key on %s >= 4.5', (bg) => {
     expect(contrastRatio(token('on-key'), token(bg))).toBeGreaterThanOrEqual(4.5)
   })
