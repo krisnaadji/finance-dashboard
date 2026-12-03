@@ -3,7 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { nextTheme, parseTheme, resolveTheme, themeInitScript, THEMES } from '../src/lib/theme';
+import { nextTheme, parseTheme, resolveTheme, restoreTheme, themeInitScript, THEMES } from '../src/lib/theme';
+import { ThemeGuard } from '../src/components/ThemeGuard';
+import { usePeriodValue } from '../src/components/PeriodControl';
+import { formatDate, formatLongDay, formatRange, friendlyDay, plainSpaces } from '../src/lib/utils';
 import { ThemeSwitcher } from '../src/components/shell/ThemeSwitcher';
 import en from '../messages/en.json';
 import id from '../messages/id.json';
@@ -50,6 +53,56 @@ describe('init script (runs before paint)', () => {
     expect(layout).toContain('themeInitScript');
     expect(layout.match(/suppressHydrationWarning/g)).toHaveLength(2); // the comment and the attribute
     expect(layout).toContain("colorScheme: 'light dark'");
+  });
+});
+
+// Regression: "changing the language switches the theme". The language switch is a full page load; the page's
+// server HTML differed from the client render (Node vs browser ICU spaces in a date range, and the URL-restored
+// period read during the first render), React discarded the document on hydration and cleared <html data-theme>.
+describe('theme survives a full reload (language switch)', () => {
+  const root = (attr: string | null) => { const a: Record<string, string> = attr ? { 'data-theme': attr } : {}; return { getAttribute: (k: string) => a[k] ?? null, setAttribute: (k: string, v: string) => { a[k] = v; }, a }; };
+  it('restoreTheme puts a saved light/dark choice back when <html> lost it', () => {
+    for (const saved of ['dark', 'light']) {
+      const r = root(null);
+      expect(restoreTheme(() => saved, r)).toBe(true);
+      expect(r.a['data-theme']).toBe(saved);
+    }
+  });
+  it('restoreTheme leaves system, junk, a correct attribute and blocked storage alone', () => {
+    expect(restoreTheme(() => 'system', root(null))).toBe(false);
+    expect(restoreTheme(() => 'junk', root(null))).toBe(false);
+    expect(restoreTheme(() => null, root(null))).toBe(false);
+    expect(restoreTheme(() => 'dark', root('dark'))).toBe(false);
+    expect(restoreTheme(() => { throw new Error('blocked'); }, root(null))).toBe(false);
+  });
+  it('the guard is mounted in the root layout and renders nothing', () => {
+    expect(readFileSync('src/app/layout.tsx', 'utf8')).toContain('<ThemeGuard />');
+    expect(renderToStaticMarkup(React.createElement(ThemeGuard))).toBe('');
+  });
+  it('every locale-formatted date uses plain spaces (Node ICU puts thin spaces around the range dash, Chrome does not)', () => {
+    const odd = /[   ]/;
+    expect(plainSpaces('Dec 1 – 3, 2026')).toBe('Dec 1 – 3, 2026');
+    for (const locale of ['en', 'id', 'en-GB']) {
+      for (const out of [formatRange('2026-08-01', '2026-12-03', locale), formatRange('2026-12-01', '2026-12-03', locale), formatLongDay('2026-12-03', locale), formatDate('2026-12-03', locale), friendlyDay('2026-12-03', locale, '2027-01-01').text]) {
+        expect(out, `${locale}: ${out}`).not.toMatch(odd);
+      }
+    }
+  });
+  it('the first render never reads the URL: a restored ?period=custom applies only after mount', () => {
+    vi.stubGlobal('window', { location: { search: '?period=custom&from=2026-08-01&to=2026-12-03' } });
+    try {
+      function Probe() { const [p] = usePeriodValue(); return React.createElement('i', { 'data-mode': p.mode, 'data-from': p.from }); }
+      const html = renderToStaticMarkup(React.createElement(Probe));
+      expect(html).toContain('data-mode="this_month"');
+      expect(html).not.toContain('2026-08-01');
+    } finally { vi.unstubAllGlobals(); vi.stubGlobal('React', React); }
+  });
+  it('no page seeds render state from window.location (that is what broke hydration)', () => {
+    for (const f of ['src/app/[locale]/(protected)/dashboard/page.tsx', 'src/app/[locale]/(protected)/transactions/page.tsx']) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/createInitialPeriodValue\(new Date\(\), true\)/);
+      expect(src, f).not.toMatch(/useState\([^)]*(initialQuery|window\.location)/);
+    }
   });
 });
 

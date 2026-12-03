@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, usePeriodValue } from '@/components/PeriodControl';
 import { DateChip, RangeChip } from '@/components/DateChips';
 import { CyclePanel } from '@/components/dashboard/CyclePanel';
 import { MonthlyChart } from '@/components/dashboard/MonthlyChart';
@@ -23,7 +23,7 @@ interface Budget { id: string; category_id: string; amount: string }
 export default function DashboardPage() {
   const accountId = useAccountId(); const locale = useLocale() as CategoryLocale;
   const t = useTranslations('hierarchy'); const s = useTranslations('summary'); const d = useTranslations('dashboard'); const pr = useTranslations('period');
-  const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date(), true));
+  const [period, setPeriod] = usePeriodValue();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [monthlySummary, setMonthlySummary] = useState<Summary | null>(null);
   const [budgets, setBudgets] = useState<Budget[]>([]); const [categories, setCategories] = useState<Category[]>([]);

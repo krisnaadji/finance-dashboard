@@ -15,6 +15,29 @@ export const themeInitScript = `(function(){try{var t=localStorage.getItem('${TH
 /** The live preference is the attribute the init script / applyTheme set, so it stays right even when storage is blocked. */
 export const readTheme = (): ThemePref => parseTheme(document.documentElement.getAttribute('data-theme'));
 
+type Root = Pick<Element, 'getAttribute' | 'setAttribute'>;
+
+/**
+ * Puts the saved light/dark choice back on <html> when the attribute is missing or different. React clears <html>
+ * attributes when hydration fails and it regenerates the document, and the init script does not run again;
+ * this is the safety net for that (the actual mismatches are fixed at their source). Returns true when it changed anything.
+ */
+export function restoreTheme(read: () => string | null, root: Root): boolean {
+  let saved: ThemePref = 'system';
+  try { saved = parseTheme(read()); } catch { return false; }
+  if (saved === 'system' || root.getAttribute('data-theme') === saved) return false;
+  root.setAttribute('data-theme', saved);
+  return true;
+}
+
+/** Client side of restoreTheme: reads localStorage, fixes <html>, tells the ThemeSwitcher. */
+export function restoreSavedTheme() {
+  if (restoreTheme(() => localStorage.getItem(THEME_KEY), document.documentElement)) {
+    syncThemeMeta(readTheme());
+    listeners.forEach((cb) => cb());
+  }
+}
+
 const listeners = new Set<() => void>();
 export const subscribeTheme = (cb: () => void) => {
   listeners.add(cb);

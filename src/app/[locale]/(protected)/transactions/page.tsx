@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId, useAccountRole, useAccountType } from '@/components/AccountSwitcher';
 import { TransactionTable, TransactionSkeleton } from '@/components/TransactionTable';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, usePeriodValue } from '@/components/PeriodControl';
 import { Panel } from '@/ui/Panel';
 import { Key } from '@/ui/Key';
 import { Input } from '@/ui/Field';
@@ -26,11 +26,12 @@ export default function TransactionsPage() {
   const t = useTranslations('transactions'); const h = useTranslations('hierarchy'); const p = useTranslations('period');
   const locale = useLocale() as CategoryLocale;
   const accountId = useAccountId(); const owner = useAccountRole() === 'owner'; const group = useAccountType() === 'group';
-  const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date(), true));
-  const [type, setType] = useState(() => { const value = initialQuery().get('type'); return value === 'income' || value === 'expense' ? value : ''; });
+  const [period, setPeriod] = usePeriodValue();
+  // URL-restored filters apply after mount (see usePeriodValue): the first render must match the server HTML.
+  const [type, setType] = useState('');
   const [categoryId, setCategoryId] = useState(''); const [detail, setDetail] = useState('');
-  const [search, setSearch] = useState(() => initialQuery().get('search') ?? '');
-  const [draftSearch, setDraftSearch] = useState(search);
+  const [search, setSearch] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
   const [categories, setCategories] = useState<Category[]>([]); const [categoryAccount, setCategoryAccount] = useState('');
   const [rows, setRows] = useState<TransactionRow[]>([]); const [summary, setSummary] = useState<Pick<Summary, 'income' | 'expense' | 'net'> | null>(null);
   const [total, setTotal] = useState(0); const [page, setPage] = useState(1); const [size, setSize] = useState(20);
@@ -47,6 +48,11 @@ export default function TransactionsPage() {
   const [savedNotice, setSavedNotice] = useState('');
   const restored = useRef(false); const currentKey = useRef('');
   const restoredQuery = useRef(initialQuery());
+  useEffect(() => {
+    const q = restoredQuery.current; const value = q.get('type'); const text = q.get('search') ?? '';
+    if (value === 'income' || value === 'expense') setType(value);
+    if (text) { setSearch(text); setDraftSearch(text); }
+  }, []);
   const periodReady = period.valid && (period.mode !== 'salary_cycle' || period.resolvedAccountId === accountId);
   useEffect(() => {
     const switchingAccount = catalogScope.current !== accountId;

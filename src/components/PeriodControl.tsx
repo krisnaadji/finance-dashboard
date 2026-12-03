@@ -3,7 +3,7 @@
 import { currentMonthRange } from '@/lib/reporting-period';
 import { isBusinessDate } from '@/lib/financial-validation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Segmented } from '@/ui/Segmented';
 import { DatePicker } from '@/ui/DatePicker';
 import { Select } from '@/ui/Select';
@@ -78,6 +78,19 @@ export function createInitialPeriodValue(now = new Date(), restoreQuery = false)
     salaryYear,
     valid: true,
   };
+}
+
+/**
+ * Page period state. The first render must equal the server render (this month), so the URL-restored period
+ * (?period=custom&from=…) is captured on the first client render but only applied after mount; reading
+ * window.location during the first render made the HTML differ and React discarded it (clearing <html> attributes).
+ * Captured before PeriodControl's own effect rewrites the URL.
+ */
+export function usePeriodValue(): [PeriodValue, Dispatch<SetStateAction<PeriodValue>>] {
+  const [saved] = useState(() => (typeof window === 'undefined' ? null : createInitialPeriodValue(new Date(), true)));
+  const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date()));
+  useEffect(() => { if (saved && saved.mode !== 'this_month') setPeriod(saved); }, [saved]);
+  return [period, setPeriod];
 }
 
 /** Short range for the period key, e.g. "25 Nov – 24 Dec" (kept for the phone key label). */

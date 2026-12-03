@@ -1,6 +1,7 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from 'next';
 import { themeInitScript } from '@/lib/theme';
+import { ThemeGuard } from '@/components/ThemeGuard';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>{children}</body>
+      <body className={`${geistSans.variable} ${geistMono.variable}`}><ThemeGuard />{children}</body>
     </html>
   );
 }
