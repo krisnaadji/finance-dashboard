@@ -1,6 +1,8 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/ui/Skeleton';
+import { StatChip } from '@/ui/Chip';
+import { Icon } from '@/ui/Icon';
 import { formatDate, formatIDR } from '@/lib/utils';
 import { cycleDay } from '@/lib/cycle';
 import { cn } from '@/lib/cn';
@@ -21,7 +23,6 @@ type Props = SectionState & {
 
 export function CyclePanel({ summary, from, to, end = to, today, loading, error, onRetry }: Props) {
   const t = useTranslations('dashboard');
-  const p = useTranslations('period');
   const locale = useLocale();
   const pos = cycleDay(from, end, today);
   // An end of today means the period is open-ended (ongoing salary cycle, range ending today):
@@ -58,10 +59,13 @@ export function CyclePanel({ summary, from, to, end = to, today, loading, error,
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-muted">
-                  {p('range', { from: formatDate(from, locale), to: formatDate(to, locale) })}
-                  {pos && <span className="tabular-nums"> · {t('dayOnly', { day: pos.day })}</span>}
-                </p>
+                // The range is the header key's job; this line is only progress: a Day chip and a muted tag.
+                pos && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatChip icon={<Icon name="calendar" size={14} />}>{t('dayChip', { day: pos.day })}</StatChip>
+                    <span className="text-xs text-muted">{t('throughToday')}</span>
+                  </div>
+                )
               )}
             </div>
             <dl className="grid gap-3 sm:max-lg:grid-cols-2">

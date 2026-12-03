@@ -9,7 +9,7 @@ export function PageHeader({ title, subtitle, actions }: Props) {
     <header className="mb-4 flex min-h-11 items-center gap-3 pl-13.5 md:mb-5.5 md:pl-0">
       <div className="flex min-w-0 flex-1 flex-col-reverse leading-tight md:flex-col">
         <h1 className="truncate text-xl font-semibold tracking-tight md:text-[1.625rem]">{title}</h1>
-        {subtitle && <p className="truncate text-xs text-muted md:mt-1 md:text-sm">{subtitle}</p>}
+        {subtitle && <div className="flex min-w-0 flex-wrap items-center gap-1.5 pb-1.5 text-xs text-muted md:mt-1.5 md:pb-0 md:text-sm">{subtitle}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2.5">{actions}</div>}
     </header>

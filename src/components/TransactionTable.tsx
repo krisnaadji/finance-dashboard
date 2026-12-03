@@ -10,6 +10,7 @@ import { cents } from '@/lib/money';
 import { categoryTone as tone } from '@/lib/category-tone';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { Chip } from '@/ui/Chip';
+import { EmptyState } from '@/ui/EmptyState';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
@@ -41,6 +42,8 @@ interface Props {
   /** Filters are active: the empty state offers a way out. */
   filtered?: boolean;
   onClearFilters?: () => void;
+  /** Primary action of the unfiltered empty state. */
+  onAdd?: () => void;
   /** More rows exist than are shown: the first and last day may be cut, so their totals are not shown. */
   partialEdges?: boolean;
 }
@@ -113,7 +116,7 @@ function DayHeading({ date, locale, today, yesterday }: { date: string; locale: 
   );
 }
 
-export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, partialEdges }: Props) {
+export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, onAdd, partialEdges }: Props) {
   const t = useTranslations('transactions');
   const h = useTranslations('hierarchy');
   const locale = useLocale() as CategoryLocale;
@@ -202,11 +205,18 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
   }
 
   if (!transactions.length)
-    return (
-      <div className="flex flex-col items-center gap-3 py-12 text-center">
-        <p className="text-sm text-muted">{filtered ? t('emptyFiltered') : t('empty')}</p>
-        {filtered && onClearFilters && <Key onClick={onClearFilters}>{t('clearFilters')}</Key>}
-      </div>
+    return filtered ? (
+      <EmptyState
+        variant="filtered" icon="search" title={t('emptyFiltered')} hint={t('emptyFilteredHint')}
+        action={onClearFilters && <Key onClick={onClearFilters}>{t('clearFilters')}</Key>}
+        className="my-3"
+      />
+    ) : (
+      <EmptyState
+        icon="transactions" title={t('empty')} hint={t('emptyHint')}
+        action={onAdd && <Key variant="ink" onClick={onAdd}><Icon name="plus" strokeWidth={2.2} />{h('addTransaction')}</Key>}
+        className="my-3"
+      />
     );
 
   const label = (txn: Transaction) => rowLabelOf(txn, locale, txn.id);

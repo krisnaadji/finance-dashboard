@@ -20,6 +20,11 @@ export function formatRange(from: string, to: string, locale = 'id-ID'): string 
   return f.formatRange(new Date(from + 'T00:00:00Z'), new Date(to + 'T00:00:00Z'));
 }
 
+/** "Thu, Dec 3, 2026": weekday, day, month and year in the locale's own order. */
+export function formatLongDay(dateStr: string, locale = 'id-ID'): string {
+  return new Date(dateStr + 'T00:00:00Z').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
 /** Day heading: weekday + day + month ("Tue, Nov 3"), the year only when it is not the current one; `relative` marks today/yesterday. */
 export function friendlyDay(dateStr: string, locale: string, todayStr = today()): { text: string; relative?: 'today' | 'yesterday' } {
   const sameYear = dateStr.slice(0, 4) === todayStr.slice(0, 4);

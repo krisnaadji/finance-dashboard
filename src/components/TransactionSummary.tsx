@@ -1,11 +1,12 @@
 'use client';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Arrow } from '@/components/dashboard/Section';
 import { StatChip } from '@/ui/Chip';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cents } from '@/lib/money';
-import { formatIDR, formatRange } from '@/lib/utils';
+import { formatIDR } from '@/lib/utils';
+import { RangeChip } from '@/components/DateChips';
 
 export interface FilterChip { key: string; label: string; onRemove: () => void }
 export interface SummaryTotals { income: string; expense: string; net: string }
@@ -15,15 +16,12 @@ export function TransactionSummary({ summary, from, to, presetLabel, filters }: 
   summary: SummaryTotals | null; from: string; to: string; presetLabel?: string; filters: FilterChip[];
 }) {
   const t = useTranslations('transactions');
-  const locale = useLocale();
   const net = summary ? cents(summary.net) : 0n;
   const netSign = net < 0n ? '−' : net > 0n ? '+' : '';
-  const range = from && to ? formatRange(from, to, locale) : '';
   return (
     <div role="group" aria-label={t('summaryLabel')} className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
-      {range && (
-        <StatChip icon={<Icon name="calendar" size={14} />} label={presetLabel}>{range}</StatChip>
-      )}
+      {/* Desktop shows the range once, on the period key; phone's key is icon-only, so the chip stands in. */}
+      <RangeChip from={from} to={to} label={presetLabel} className="md:hidden" />
       {summary && (
         <>
           <StatChip tone="income" icon={<Arrow dir="up" />} label={t('income')}>{`+${formatIDR(summary.income)}`}</StatChip>

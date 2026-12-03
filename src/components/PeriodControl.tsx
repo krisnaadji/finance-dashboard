@@ -10,6 +10,7 @@ import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
+import { formatRange } from '@/lib/utils';
 
 export type PeriodMode = 'this_month' | 'salary_cycle' | 'custom';
 
@@ -79,21 +80,28 @@ export function createInitialPeriodValue(now = new Date(), restoreQuery = false)
   };
 }
 
-/** Short range for the period key, e.g. "25 Nov – 24 Dec". */
+/** Short range for the period key, e.g. "25 Nov – 24 Dec" (kept for the phone key label). */
 export function shortRange(from: string, to: string, locale: string): string {
   const f = (d: string) => (isBusinessDate(d) ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '');
   return `${f(from)} – ${f(to)}`;
 }
 
-/** Raised key that shows the current range and opens the PeriodControl it controls (by id). */
+/**
+ * The one place the selected range is shown on desktop: a raised key with the preset name and the
+ * locale-formatted range, opening the PeriodControl it controls (by id). Compact (phone) keeps it icon-only.
+ */
 export function PeriodKey({ value, open, onToggle, controls, compact = false }: { value: PeriodValue; open: boolean; onToggle: () => void; controls: string; compact?: boolean }) {
   const t = useTranslations('period');
   const locale = useLocale();
-  const range = shortRange(value.from, value.to, locale);
+  const range = isBusinessDate(value.from) && isBusinessDate(value.to) ? formatRange(value.from, value.to, locale) : '';
+  const preset = value.mode === 'this_month' ? t('thisMonth') : value.mode === 'salary_cycle' ? t('salaryCycle') : t('custom');
   return (
-    <Key aria-expanded={open} aria-controls={controls} aria-label={`${t('label')}: ${range}`} onClick={onToggle} className={cn('tabular-nums', compact && 'max-md:px-0')}>
+    <Key aria-expanded={open} aria-controls={controls} aria-label={`${t('label')}: ${preset}, ${range}`} onClick={onToggle} className={cn('tabular-nums', compact && 'max-md:px-0')}>
       <Icon name="calendar" />
-      <span className={cn(compact && 'max-md:sr-only')}>{range}</span>
+      <span className={cn('flex items-baseline gap-1.5', compact && 'max-md:sr-only')}>
+        <span className="hidden font-normal text-muted lg:inline">{preset}</span>
+        <span>{range}</span>
+      </span>
     </Key>
   );
 }
@@ -344,10 +352,8 @@ export function PeriodControl({ accountId, value, onChange, className = '', id, 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        {value.valid && <span>{t('range', { from: value.from, to: value.to })}</span>}
-        {resolving && <span role="status">{t('resolving')}</span>}
-      </div>
+      {/* The range itself lives in the PeriodKey (never raw ISO here); only the resolving status shows. */}
+      {resolving && <p role="status" className="text-xs text-muted">{t('resolving')}</p>}
 
       {showError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-accent-text">

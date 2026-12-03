@@ -17,6 +17,7 @@ import { categoryLabel, categoryPath, type Category, type CategoryLocale } from 
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
 import { parseTransactionFilters } from '@/lib/transaction-filters';
 import { TransactionSummary } from '@/components/TransactionSummary';
+import { CountChip } from '@/components/DateChips';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 99999];
 function initialQuery() { return typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search); }
@@ -42,7 +43,6 @@ export default function TransactionsPage() {
   const catalogScope = useRef('');
   const catalogRequest = useRef('');
   catalogRequest.current = `${accountId}|${catalogTick}`;
-  const [jumpInput, setJumpInput] = useState('');
   const [exporting, setExporting] = useState(false); const [exportError, setExportError] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
   const restored = useRef(false); const currentKey = useRef('');
@@ -120,7 +120,6 @@ export default function TransactionsPage() {
   const filteredCategories = categories.filter(c => !c.parent_id && (!type || c.type === type));
   const hasActiveFilters = !!(type || categoryId || search);
   const showPagination = size !== 99999 && totalPages > 1;
-  function handleJump() { const n = Number(jumpInput); if (Number.isInteger(n) && n >= 1 && n <= totalPages) setPage(n); setJumpInput(''); }
   function clearFilters() { setType(''); setCategoryId(''); setDetail(''); setSearch(''); setDraftSearch(''); }
   const narrow = useIsNarrow();
   const periodNames = { this_month: p('thisMonth'), salary_cycle: p('salaryCycle'), custom: p('custom') };
@@ -132,7 +131,7 @@ export default function TransactionsPage() {
     <div className="min-w-0">
       <PageHeader
         title={t('title')}
-        subtitle={showList ? h('transactionCount', { count: total }) : undefined}
+        subtitle={showList ? <CountChip>{h('transactionCount', { count: total })}</CountChip> : undefined}
         actions={<>
           <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting} aria-label={t('exportCsv')} className="max-md:px-0">
             <Icon name="download" />
@@ -234,46 +233,28 @@ export default function TransactionsPage() {
               filtered={hasActiveFilters}
               partialEdges={total > rows.length}
               onClearFilters={clearFilters}
+              onAdd={() => setAddOpen(true)}
             />
           ) : <TransactionSkeleton />}
-          {/* Result count + page size */}
-          <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5 text-xs text-muted">
-            <span className="tabular-nums">{showList && h('transactionCount', { count: total })}</span>
-            <div className="flex items-center gap-1.5">
-              <span aria-hidden>{h('show')}</span>
+          {/* Pagination bar: count chip, prev / page / next (more than one page), rows per page. */}
+          <footer className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-soft pt-2.5">
+            <div className="min-w-0">{showList && <CountChip>{h('transactionCount', { count: total })}</CountChip>}</div>
+            {showPagination && (
+              <nav aria-label={h('page')} className="flex items-center gap-1.5 max-md:order-last max-md:w-full max-md:justify-between">
+                <Key onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} aria-label={h('previous')} className="px-0 md:min-h-9 md:min-w-9"><Icon name="chevronLeft" /></Key>
+                <span aria-live="polite" className="px-1.5 text-xs whitespace-nowrap text-muted tabular-nums">{h('page')} <span className="font-semibold text-text">{page}</span> {t('pageOf', { total: totalPages })}</span>
+                <Key onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} aria-label={h('next')} className="px-0 md:min-h-9 md:min-w-9"><Icon name="chevronRight" /></Key>
+              </nav>
+            )}
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span id="tx-rows-label">{t('rowsPerPage')}</span>
               <span className="w-24">
-                <Select aria-label={h('show')} value={String(size)} onValueChange={(v) => setSize(Number(v))} className="px-3 text-xs"
+                <Select aria-label={t('rowsPerPage')} value={String(size)} onValueChange={(v) => setSize(Number(v))} className="px-3 text-xs md:min-h-9"
                   options={PAGE_SIZE_OPTIONS.map((s) => ({ value: String(s), label: s === 99999 ? t('allSizes') : String(s) }))} />
               </span>
             </div>
-          </div>
+          </footer>
         </Panel>
-      )}
-
-      {/* Pagination */}
-      {showPagination && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Key onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>← {h('previous')}</Key>
-          <div className="flex items-center gap-2 text-xs text-muted">
-            <span>{h('page')}</span>
-            <span className="w-16">
-            <Input
-              type="number"
-              aria-label={h('page')}
-              min={1}
-              max={totalPages}
-              value={jumpInput}
-              placeholder={String(page)}
-              onChange={(e) => setJumpInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleJump()}
-              className="text-center tabular-nums [appearance:textfield]"
-            />
-            </span>
-            <span className="whitespace-nowrap">{t('pageOf', { total: totalPages })}</span>
-            <Key onClick={handleJump} className="px-3 text-xs">{t('go')}</Key>
-          </div>
-          <Key onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>{h('next')} →</Key>
-        </div>
       )}
     </div>
   );
