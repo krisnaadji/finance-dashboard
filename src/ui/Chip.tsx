@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
  */
 export function StatChip({ tone = 'neutral', icon, label, children, className }: { tone?: 'income' | 'expense' | 'neutral'; icon: ReactNode; label?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <span data-stat-tone={tone} className={cn('chip inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full px-3 py-1 text-[0.8125rem] whitespace-nowrap', className)}>
+    <span data-stat-tone={tone} className={cn('chip inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs whitespace-nowrap md:px-3 md:text-[0.8125rem]', className)}>
       <span className={cn('inline-flex shrink-0', tone === 'income' && 'text-income', tone === 'expense' && 'text-expense', tone === 'neutral' && 'text-key-ink')}>{icon}</span>
       {label && <span className="text-muted">{label}</span>}
       <span className="min-w-0 truncate font-semibold tabular-nums">{children}</span>
