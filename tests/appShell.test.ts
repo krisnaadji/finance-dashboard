@@ -27,6 +27,27 @@ describe('AppShell closed state', () => {
   });
 });
 
+describe('sidebar footer is compact on desktop and keeps 44px targets on phone', () => {
+  const html = render(React.createElement(AppShell, { initialFolded: false, children: 'x' }));
+  const group = (label: string) => html.match(new RegExp(`<div role="group" aria-label="${label}"[^>]*>(?:(?!</div>).)*</div>`))?.[0] ?? '';
+  it('language and theme segmented controls use the small desktop keys (24px items, 12px text)', () => {
+    for (const label of ['Language', 'Theme']) {
+      const g = group(label);
+      expect(g, label).toContain('md:p-0.5');
+      expect(g, label).toContain('md:min-h-6');
+      expect(g, label).toContain('min-h-11'); // phone
+    }
+    expect(group('Language')).toContain('md:text-xs');
+  });
+  it('footer rows are 32px on desktop (fold, language, theme, sign out)', () => {
+    expect(html.match(/md:min-h-8/g)!.length).toBeGreaterThanOrEqual(4);
+  });
+  it('the folded-rail theme button is only shown when folded (fold-only) and keeps its label', () => {
+    expect(html).toContain('fold-only');
+    expect(html).toContain('aria-label="Theme: System. Switch to Light"');
+  });
+});
+
 describe('Escape in the drawer', () => {
   // closest() stand-in: is the event target inside an element with role="listbox"?
   const target = (inList: boolean) => ({ closest: (sel: string) => (inList && sel === '[role="listbox"]' ? {} : null) }) as unknown as EventTarget;

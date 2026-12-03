@@ -13,11 +13,14 @@ type Props<T extends string> = {
   /** Item height classes; default 44px (36px in desktop filter rows). */
   itemClassName?: string;
   className?: string;
+  /** Small keys from 768px (about 28px high, 12px text); phone keeps 44px targets. Used in the sidebar footer. */
+  compact?: boolean;
 };
 
-export function Segmented<T extends string>({ value, onChange, options, ariaLabel, fill, tone = 'plain', itemClassName = 'min-h-11 md:min-h-9', className }: Props<T>) {
+export function Segmented<T extends string>({ value, onChange, options, ariaLabel, fill, tone = 'plain', itemClassName, className, compact }: Props<T>) {
+  itemClassName ??= compact ? 'min-h-11 md:min-h-6 md:rounded-lg md:px-2 md:text-xs' : 'min-h-11 md:min-h-9';
   return (
-    <div role="group" aria-label={ariaLabel} className={cn('seg gap-1 p-1', fill ? 'seg-fill' : 'inline-flex', tone === 'ink' && 'seg-ink', className)}>
+    <div role="group" aria-label={ariaLabel} className={cn('seg gap-1 p-1', compact && 'md:gap-0.5 md:rounded-[0.625rem] md:p-0.5', fill ? 'seg-fill' : 'inline-flex', tone === 'ink' && 'seg-ink', className)}>
       {options.map((o) => (
         <button
           key={o.value}

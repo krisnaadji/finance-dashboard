@@ -34,15 +34,16 @@ export function ThemeSwitcher() {
   const next = nextTheme(pref);
   return (
     <>
-      <div className="fold-hide flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-3 text-[0.90625rem] font-medium text-muted max-md:py-1.5 md:min-h-9 md:pl-2.5 md:text-sm">
+      <div className="fold-hide flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-3 text-[0.90625rem] font-medium text-muted max-md:py-1.5 md:min-h-8 md:pl-2.5 md:text-[0.8125rem]">
         <Icon name={ICON[pref]} size={18} />
         <span className="min-w-0 flex-1 truncate">{t('label')}</span>
         <Segmented
           ariaLabel={t('label')}
           value={pref}
           onChange={applyTheme}
+          compact
           className="max-md:flex max-md:w-full"
-          itemClassName="min-h-11 max-md:flex-1 md:min-h-7 md:min-w-8 md:px-2"
+          itemClassName="min-h-11 max-md:flex-1 md:min-h-6 md:min-w-7 md:rounded-lg md:px-1.5"
           options={THEMES.map((v) => ({
             value: v,
             label: (

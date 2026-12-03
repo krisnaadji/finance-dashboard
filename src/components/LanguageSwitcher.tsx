@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <div role="group" aria-label={t('label')} className="seg flex w-full gap-1 p-1">
+    <div role="group" aria-label={t('label')} className="seg flex w-full gap-1 p-1 md:gap-0.5 md:rounded-[0.625rem] md:p-0.5">
       {(['id', 'en'] as const).map((loc) => (
         <button
           key={loc}
@@ -38,7 +38,7 @@ export function LanguageSwitcher() {
             e.preventDefault();
             switchLocale(loc);
           }}
-          className="seg-item min-h-11 min-w-11 flex-1 md:min-h-8 cursor-pointer select-none text-sm font-medium"
+          className="seg-item min-h-11 min-w-11 flex-1 cursor-pointer select-none text-sm font-medium md:min-h-6 md:min-w-0 md:rounded-lg md:text-xs"
         >
           {loc === 'id' ? 'ID' : 'EN'}
         </button>
