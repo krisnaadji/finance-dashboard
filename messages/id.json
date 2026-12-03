@@ -10,7 +10,10 @@
     "close": "Tutup menu",
     "fold": "Ciutkan sidebar",
     "unfold": "Perluas sidebar",
-    "primary": "Navigasi utama"
+    "primary": "Navigasi utama",
+    "cycleTitle": "Siklus gaji",
+    "cycleDay": "Hari {day} / {total}",
+    "cycleNext": "Gajian berikutnya sekitar {date}"
   },
   "summary": {
     "title": "Dasbor",

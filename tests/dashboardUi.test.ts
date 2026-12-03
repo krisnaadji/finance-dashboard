@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { CyclePanel, cycleDay } from '../src/components/dashboard/CyclePanel';
+import { salaryCycleProgress } from '../src/lib/cycle';
 import { MonthlyChart } from '../src/components/dashboard/MonthlyChart';
 import { CategoryBreakdown } from '../src/components/dashboard/CategoryBreakdown';
 import { BudgetList } from '../src/components/dashboard/BudgetList';
@@ -95,6 +96,17 @@ describe('dashboard sections', () => {
     const html = render(h(CyclePanel, { summary, from: '2026-11-01', to: '2026-11-03', end: '2026-11-30', today: '2026-11-03' }));
     expect(html).toContain('Day 3 of 30');
     expect(html).toContain('data-track');
+  });
+
+  it('salary cycle progress estimates an open end as the day before the same date next month', () => {
+    // Open cycle: the API ends it today.
+    expect(salaryCycleProgress('2026-11-25', '2026-12-03', '2026-12-03')).toEqual({ day: 9, total: 30, nextSalary: '2026-12-25' });
+    // Clamped to month length, across a year end.
+    expect(salaryCycleProgress('2026-12-31', '2027-01-05', '2027-01-05')).toEqual({ day: 6, total: 31, nextSalary: '2027-01-31' });
+    expect(salaryCycleProgress('2027-01-31', '2027-02-10', '2027-02-10')?.nextSalary).toBe('2027-02-28');
+    // Known end (next salary recorded) is used as is; today past the estimate gives nothing.
+    expect(salaryCycleProgress('2026-11-25', '2026-12-20', '2026-12-03')).toEqual({ day: 9, total: 26, nextSalary: '2026-12-21' });
+    expect(salaryCycleProgress('2026-10-25', '2026-12-03', '2026-12-03')).toBeNull();
   });
 
   it('cycleDay rejects empty or invalid dates', () => {

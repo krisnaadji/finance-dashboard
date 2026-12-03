@@ -2,18 +2,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/ui/Skeleton';
 import { formatDate, formatIDR } from '@/lib/utils';
-import { isBusinessDate } from '@/lib/financial-validation';
+import { cycleDay } from '@/lib/cycle';
 import { cn } from '@/lib/cn';
 import type { Summary } from '@/lib/reporting-contract';
 import { Arrow, Section, type SectionState } from './Section';
 
-const dayNumber = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86_400_000;
-
-/** Day position of `today` in from..to (inclusive, YYYY-MM-DD), or null when today is outside or a date is invalid. */
-export function cycleDay(from: string, to: string, today: string): { day: number; total: number } | null {
-  if (![from, to, today].every(isBusinessDate) || today < from || today > to) return null;
-  return { day: dayNumber(today) - dayNumber(from) + 1, total: dayNumber(to) - dayNumber(from) + 1 };
-}
+export { cycleDay };
 
 type Props = SectionState & {
   summary: Pick<Summary, 'income' | 'expense' | 'net'> | null;

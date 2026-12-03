@@ -10,7 +10,10 @@
     "close": "Close menu",
     "fold": "Collapse sidebar",
     "unfold": "Expand sidebar",
-    "primary": "Main navigation"
+    "primary": "Main navigation",
+    "cycleTitle": "Salary cycle",
+    "cycleDay": "Day {day} / {total}",
+    "cycleNext": "Next salary around {date}"
   },
   "summary": {
     "title": "Dashboard",

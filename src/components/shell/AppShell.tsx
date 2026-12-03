@@ -10,6 +10,7 @@ import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
 import { foldedCookie } from '@/lib/sidebar-state';
 import { NavItems } from './NavItems';
+import { SalaryCycleCard } from './SalaryCycleCard';
 
 function Brand({ folded }: { folded: boolean }) {
   return (
@@ -90,6 +91,7 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
           <NavItems variant="sidebar" folded={folded} />
         </nav>
         <div className="mt-auto flex flex-col gap-2 pt-2 md:gap-1.5">
+          <SalaryCycleCard />
           <div className="flex flex-col gap-0.5">
           <button
             type="button"
