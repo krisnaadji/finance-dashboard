@@ -4,11 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId, useAccountRole, useAccountType } from '@/components/AccountSwitcher';
 import { TransactionTable, TransactionSkeleton } from '@/components/TransactionTable';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
 import { Panel } from '@/ui/Panel';
 import { Key } from '@/ui/Key';
 import { Input, Select } from '@/ui/Field';
 import { Segmented } from '@/ui/Segmented';
+import { Icon } from '@/ui/Icon';
+import { PageHeader } from '@/ui/PageHeader';
 import { useIsNarrow } from '@/lib/use-is-narrow';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
@@ -32,6 +34,7 @@ export default function TransactionsPage() {
   const [total, setTotal] = useState(0); const [page, setPage] = useState(1); const [size, setSize] = useState(20);
   const [loading, setLoading] = useState(false); const [error, setError] = useState(''); const [filterNotice, setFilterNotice] = useState('');
   const [tick, setTick] = useState(0); const [addOpen, setAddOpen] = useState(false);
+  const [periodOpen, setPeriodOpen] = useState(false);
   const [catalogTick, setCatalogTick] = useState(0);
   const [catalogError, setCatalogError] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(false);
@@ -124,13 +127,20 @@ export default function TransactionsPage() {
   const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="min-w-0 text-xl font-semibold">{t('title')}</h1>
-        <div className="flex gap-2">
-          <Key variant="ink" onClick={() => setAddOpen(true)}>+ {t('add')}</Key>
-          <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting}>{t('exportCsv')}</Key>
-        </div>
-      </div>
+      <PageHeader
+        title={t('title')}
+        subtitle={params ? h('transactionCount', { count: total }) : undefined}
+        actions={<>
+          <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting} aria-label={t('exportCsv')} className="max-md:px-0">
+            <Icon name="download" />
+            <span className="max-md:sr-only">{t('exportCsv')}</span>
+          </Key>
+          <Key variant="ink" onClick={() => setAddOpen(true)} aria-label={t('add')} className="max-md:px-0 md:px-5">
+            <Icon name="plus" strokeWidth={2.2} />
+            <span className="max-md:sr-only">{t('add')}</span>
+          </Key>
+        </>}
+      />
       {exporting && <p className="mb-3 text-sm" role="status" aria-live="polite">{t('exporting')}</p>}
       {exportError && <p className="mb-3 text-sm text-accent-text" role="alert">{exportError}</p>}
 
@@ -141,31 +151,32 @@ export default function TransactionsPage() {
         onCreated={() => setTick((n) => n + 1)}
       />
 
-      {/* Filters */}
-      <Panel className="mb-4 p-3 md:p-4">
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-          <PeriodControl accountId={accountId} value={period} onChange={setPeriod} className="w-full sm:col-span-2" />
-          <div className="min-w-0 sm:col-span-2">
-            <Segmented
-              ariaLabel={h('type')}
-              value={type}
-              options={typeOptions}
-              fill
-              onChange={(v) => { setType(v); setCategoryId(''); setDetail(''); }}
-            />
-          </div>
-          <Select aria-label={t('category')} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setDetail(''); }}>
-            <option value="">{h('allCategories')}</option>
-            {filteredCategories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
+      {/* Filters: one row on desktop. Phone: search, then the type switch, then period + category. */}
+      <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2.5">
+        <div className="max-md:order-2"><PeriodKey value={period} open={periodOpen} onToggle={() => setPeriodOpen(o => !o)} controls="tx-period" compact /></div>
+        <div className="max-md:order-1 max-md:w-full">
+          <Segmented
+            ariaLabel={h('type')}
+            value={type}
+            options={typeOptions}
+            fill
+            onChange={(v) => { setType(v); setCategoryId(''); setDetail(''); }}
+          />
+        </div>
+        <Select aria-label={t('category')} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setDetail(''); }} className="max-md:order-2 max-md:w-auto max-md:flex-1 md:w-48">
+          <option value="">{h('allCategories')}</option>
+          {filteredCategories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
+        </Select>
+        {parent && !parent.parent_id && (
+          <Select aria-label={h('subcategory')} value={detail} onChange={e => setDetail(e.target.value)} className="max-md:order-2 max-md:w-auto max-md:flex-1 md:w-48">
+            <option value="">{h('allDetail')}</option>
+            <option value="direct">{h('direct')}</option>
+            {detailOptions.map(c => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
           </Select>
-          {parent && !parent.parent_id && (
-            <Select aria-label={h('subcategory')} value={detail} onChange={e => setDetail(e.target.value)}>
-              <option value="">{h('allDetail')}</option>
-              <option value="direct">{h('direct')}</option>
-              {detailOptions.map(c => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
-            </Select>
-          )}
-          <div className="flex min-w-0 gap-2 sm:col-span-2">
+        )}
+        <div className="flex min-w-0 flex-1 basis-full gap-2 max-md:order-first md:min-w-64 md:basis-0">
+          <label className="relative min-w-0 flex-1">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"><Icon name="search" /></span>
             <Input
               type="text"
               aria-label={h('search')}
@@ -173,41 +184,33 @@ export default function TransactionsPage() {
               value={draftSearch}
               onChange={(e) => setDraftSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && setSearch(draftSearch)}
-              className="flex-1"
+              className="pl-10"
             />
-            <Key onClick={() => setSearch(draftSearch)}>{t('searchButton')}</Key>
-            {search && <Key aria-label={h('clear')} onClick={() => { setSearch(''); setDraftSearch(''); }}>✕</Key>}
-          </div>
+          </label>
+          <Key onClick={() => setSearch(draftSearch)}>{t('searchButton')}</Key>
+          {search && <Key aria-label={h('clear')} onClick={() => { setSearch(''); setDraftSearch(''); }}>✕</Key>}
         </div>
-      </Panel>
+      </div>
+      <PeriodControl id="tx-period" collapsed={!periodOpen} accountId={accountId} value={period} onChange={setPeriod} className="panel mb-4 p-4 md:p-5" />
 
       {filterNotice && <p role="status" className="mb-3 text-xs text-accent-text">{filterNotice}</p>}
       {savedNotice && <p role="status" className="mb-3 text-xs text-accent-text">{savedNotice}</p>}
       {catalogError && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
       {error && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{error} <Key onClick={() => setTick(n => n + 1)}>{h('retry')}</Key></div>}
       {summary && <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular-nums"><span>{t('income')}: {formatIDR(summary.income)}</span><span>{t('expense')}: {formatIDR(summary.expense)}</span><span>{h('net')}: {formatIDR(summary.net)}</span></div>}
-      {/* Active filters + result count + page size */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {type && <Key className="px-3 text-xs" onClick={() => { setType(''); setCategoryId(''); }}>{type === 'income' ? t('income') : t('expense')} ×</Key>}
-        {categoryId && <Key className="px-3 text-xs" onClick={() => { setCategoryId(''); setDetail(''); }}>{parent ? categoryPath(parent, categories, locale) : ''} ×</Key>}
-        {search && <Key className="px-3 text-xs" onClick={() => { setSearch(''); setDraftSearch(''); }}>&ldquo;{search}&rdquo; ×</Key>}
-        <div className="ml-auto flex items-center gap-3">
-          <span className="text-xs text-muted">{h('transactionCount', { count: total })}</span>
-          <label className="flex items-center gap-1.5 text-xs text-muted">
-            <span>{h('show')}</span>
-            <span className="w-24">
-              <Select aria-label={h('show')} value={String(size)} onChange={(e) => setSize(Number(e.target.value))} className="text-xs">
-                {PAGE_SIZE_OPTIONS.map((s) => <option key={String(s)} value={String(s)}>{s === 99999 ? t('allSizes') : s}</option>)}
-              </Select>
-            </span>
-          </label>
+      {/* Active filters */}
+      {hasActiveFilters && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {type && <Key className="px-3 text-xs" onClick={() => { setType(''); setCategoryId(''); }}>{type === 'income' ? t('income') : t('expense')} ×</Key>}
+          {categoryId && <Key className="px-3 text-xs" onClick={() => { setCategoryId(''); setDetail(''); }}>{parent ? categoryPath(parent, categories, locale) : ''} ×</Key>}
+          {search && <Key className="px-3 text-xs" onClick={() => { setSearch(''); setDraftSearch(''); }}>&ldquo;{search}&rdquo; ×</Key>}
         </div>
-      </div>
+      )}
 
-      {!error && !catalogError && (loading || catalogLoading) && <Panel aria-busy="true" className="p-2 md:p-4"><TransactionSkeleton /></Panel>}
+      {!error && !catalogError && (loading || catalogLoading) && <Panel aria-busy="true" className="px-4 pt-1 pb-2 md:px-6 md:pt-1.5 md:pb-3.5"><TransactionSkeleton /></Panel>}
 
       {showList && (
-        <Panel className="p-2 md:p-4">
+        <Panel className="px-4 pt-1 pb-2 md:px-6 md:pt-1.5 md:pb-3.5">
           <TransactionTable
             transactions={rows}
             onDelete={() => setTick(n => n + 1)}
@@ -219,6 +222,18 @@ export default function TransactionsPage() {
             partialEdges={total > rows.length}
             onClearFilters={clearFilters}
           />
+          {/* Result count + page size */}
+          <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5 text-xs text-muted">
+            <span className="tabular-nums">{h('transactionCount', { count: total })}</span>
+            <label className="flex items-center gap-1.5">
+              <span>{h('show')}</span>
+              <span className="w-24">
+                <Select aria-label={h('show')} value={String(size)} onChange={(e) => setSize(Number(e.target.value))} className="text-xs">
+                  {PAGE_SIZE_OPTIONS.map((s) => <option key={String(s)} value={String(s)}>{s === 99999 ? t('allSizes') : s}</option>)}
+                </Select>
+              </span>
+            </label>
+          </div>
         </Panel>
       )}
 

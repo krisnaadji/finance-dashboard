@@ -40,20 +40,22 @@ export function CategoryBreakdown({ categories, details, catalog, loading, error
           <p className="sr-only">{t('chartScope')}</p>
           {!data.length ? <p className="py-8 text-sm text-muted">{t('emptyExpenses')}</p> : (
             <>
-              <div aria-hidden className="grow-x mb-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
-                {data.map((c, i) => <span key={c.id ?? 'none'} className="min-w-0.5" style={{ flex: `${c.value} 1 0`, background: fill(i) }} />)}
+              <div aria-hidden className="track mb-3.5 p-0.5">
+                <div className="grow-x flex h-3.5 gap-0.5 overflow-hidden rounded-full">
+                  {data.map((c, i) => <span key={c.id ?? 'none'} className="min-w-1 rounded-full" style={{ flex: `${c.value} 1 0`, background: fill(i) }} />)}
+                </div>
               </div>
-              <ul>
+              <ul className="divide-y divide-line-soft border-t border-line-soft">
                 {data.map((c, i) => {
                   const row = (
                     <>
-                      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: fill(i) }} />
+                      <span aria-hidden className="size-2.25 shrink-0 rounded-full" style={{ background: fill(i) }} />
                       <span className="min-w-0 flex-1 truncate">{c.name}</span>
                       <span className="text-xs text-muted tabular-nums">{total ? Math.round((c.value / total) * 100) : 0}%</span>
-                      <span className="whitespace-nowrap tabular-nums">{`−${formatIDR(c.amount)}`}</span>
+                      <span className="min-w-24 text-right font-medium whitespace-nowrap tabular-nums">{`−${formatIDR(c.amount)}`}</span>
                     </>
                   );
-                  const cls = 'flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-left text-sm';
+                  const cls = 'flex min-h-11 w-full items-center gap-2.5 rounded-control px-1 text-left text-sm';
                   return (
                     <li key={c.id ?? 'none'}>
                       {!drilled && c.id

@@ -13,10 +13,10 @@ export function TopTransactions({ expenses, incomes, loading, error, onRetry }: 
   const locale = useLocale() as CategoryLocale;
   const list = (title: string, items: TopTransaction[], kind: 'income' | 'expense') => items.length > 0 && (
     <div className="min-w-0">
-      <h3 className="mb-1 text-xs font-medium text-muted">{title}</h3>
-      <ol>
+      <h3 className="pb-1.5 text-xs font-semibold text-muted">{title}</h3>
+      <ol className="divide-y divide-line-soft border-t border-line-soft">
         {items.map((txn, i) => (
-          <li key={txn.id} className="flex min-h-11 items-center gap-3 py-1.5">
+          <li key={txn.id} className="flex min-h-11 items-center gap-3 py-2.5">
             <span className="w-4 shrink-0 text-xs text-muted tabular-nums">{i + 1}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">{txn.description}</p>
@@ -35,7 +35,7 @@ export function TopTransactions({ expenses, incomes, loading, error, onRetry }: 
       {() => !expenses.length && !incomes.length
         ? <p className="py-8 text-sm text-muted">{s('noData')}</p>
         : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-5">
             {list(t('topExpenses'), expenses, 'expense')}
             {list(t('topIncomes'), incomes, 'income')}
           </div>

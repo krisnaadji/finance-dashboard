@@ -5,6 +5,7 @@ import { formatIDR } from '@/lib/utils';
 import { budgetPercent, compareMoney, subtractMoney } from '@/lib/money';
 import { budgetState, type Budget } from '@/lib/budget-state';
 import { BudgetBadge, budgetBarColor } from '@/components/BudgetBadge';
+import { categoryTone as tone } from '@/lib/category-tone';
 import { categoryLabel, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary } from '@/lib/reporting-contract';
 import { Section, type SectionState } from './Section';
@@ -31,14 +32,15 @@ export function BudgetList({ budgets, categories, monthly, loading, error, onRet
                 <li key={b.id}>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-sm font-medium">{b.name}</span>
+                      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: `var(--cat-${tone(b.categoryId) + 1})` }} />
+                      <span className="truncate text-sm font-semibold">{b.name}</span>
                       <BudgetBadge state={b.state} />
                     </div>
-                    <p className="text-sm whitespace-nowrap tabular-nums">
-                      {formatIDR(b.spent)}<span className="text-muted"> / {formatIDR(b.limit)}</span>
+                    <p className="text-xs whitespace-nowrap text-muted tabular-nums">
+                      {formatIDR(b.spent)} / {formatIDR(b.limit)}
                     </p>
                   </div>
-                  <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(b.pct, 100)} className="track mt-2 h-1.5">
+                  <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(b.pct, 100)} className="track mt-2 h-2">
                     <div
                       className="grow-x h-full rounded-full"
                       style={{ width: `${Math.min(b.pct, 100)}%`, background: budgetBarColor(b.state) }}

@@ -28,8 +28,8 @@ export function MonthlyChart({ id, title, byMonth, action, loading, error, onRet
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted">
               <ul className="flex gap-4">
-                <li className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-2 rounded-full border-2 border-income" />{h('income')}</li>
-                <li className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-2 rounded-full bg-key-ink" />{h('expense')}</li>
+                <li className="flex items-center gap-1.5"><span aria-hidden className="h-3.5 w-2.5 rounded-full border-2 border-income" />{h('income')}</li>
+                <li className="flex items-center gap-1.5"><span aria-hidden className="h-3.5 w-2.5 rounded-full bg-key-ink" />{h('expense')}</li>
               </ul>
               <span className="tabular-nums">{t('scaleMax', { amount: formatIDR(max) })}</span>
             </div>
@@ -45,11 +45,11 @@ export function MonthlyChart({ id, title, byMonth, action, loading, error, onRet
                 return (
                   <li key={key} title={values} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <span className="sr-only">{values}</span>
-                    <div aria-hidden className="flex h-36 w-full items-end justify-center gap-0.5 border-b border-line-soft">
-                      <span className={cn('grow-y w-1.5 rounded-t-full border-2 border-b-0 border-income sm:w-2.5', v.income === '0.00' && 'invisible')} style={{ height: pct(v.income) }} />
-                      <span className={cn('grow-y w-1.5 rounded-t-full bg-key-ink sm:w-2.5', v.expense === '0.00' && 'invisible')} style={{ height: pct(v.expense) }} />
+                    <div aria-hidden className="flex h-40 w-full items-end justify-center gap-1 md:h-48">
+                      <span className={cn('grow-y min-h-1.5 w-2 rounded-full border-2 border-income sm:w-3', v.income === '0.00' && 'invisible')} style={{ height: pct(v.income) }} />
+                      <span className={cn('grow-y min-h-1.5 w-2 rounded-full bg-key-ink sm:w-3', v.expense === '0.00' && 'invisible')} style={{ height: pct(v.expense) }} />
                     </div>
-                    <span aria-hidden className="max-w-full truncate text-[11px] text-muted">{label}</span>
+                    <span aria-hidden className="mt-1 max-w-full truncate text-[0.71875rem] text-muted">{label}</span>
                   </li>
                 );
               })}

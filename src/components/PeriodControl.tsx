@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented } from '@/ui/Segmented';
 import { Input, Select } from '@/ui/Field';
 import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
+import { cn } from '@/lib/cn';
 
 export type PeriodMode = 'this_month' | 'salary_cycle' | 'custom';
 
@@ -25,6 +27,9 @@ export interface PeriodControlProps {
   value: PeriodValue;
   onChange: (value: PeriodValue) => void;
   className?: string;
+  id?: string;
+  /** Hidden (but still resolving) until its PeriodKey opens it. */
+  collapsed?: boolean;
 }
 
 type PeriodApiResponse =
@@ -73,7 +78,26 @@ export function createInitialPeriodValue(now = new Date(), restoreQuery = false)
   };
 }
 
-export function PeriodControl({ accountId, value, onChange, className = '' }: PeriodControlProps) {
+/** Short range for the period key, e.g. "25 Nov – 24 Dec". */
+export function shortRange(from: string, to: string, locale: string): string {
+  const f = (d: string) => (isBusinessDate(d) ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '');
+  return `${f(from)} – ${f(to)}`;
+}
+
+/** Raised key that shows the current range and opens the PeriodControl it controls (by id). */
+export function PeriodKey({ value, open, onToggle, controls, compact = false }: { value: PeriodValue; open: boolean; onToggle: () => void; controls: string; compact?: boolean }) {
+  const t = useTranslations('period');
+  const locale = useLocale();
+  const range = shortRange(value.from, value.to, locale);
+  return (
+    <Key aria-expanded={open} aria-controls={controls} aria-label={`${t('label')}: ${range}`} onClick={onToggle} className={cn('tabular-nums', compact && 'max-md:px-0')}>
+      <Icon name="calendar" />
+      <span className={cn(compact && 'max-md:sr-only')}>{range}</span>
+    </Key>
+  );
+}
+
+export function PeriodControl({ accountId, value, onChange, className = '', id, collapsed = false }: PeriodControlProps) {
   const t = useTranslations('period');
   const locale = useLocale();
   const [error, setError] = useState<string | null>(null);
@@ -256,8 +280,9 @@ export function PeriodControl({ accountId, value, onChange, className = '' }: Pe
   const select = { this_month: selectThisMonth, salary_cycle: selectSalaryCycle, custom: selectCustom };
   const label = 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-xs text-muted sm:flex';
 
+  // Collapsed behind a PeriodKey, but an error always shows (it needs the user's action).
   return (
-    <div className={`max-w-full min-w-0 space-y-2 ${className}`}>
+    <div id={id} hidden={collapsed && !showError} className={`max-w-full min-w-0 space-y-2 ${className}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="min-w-0">
           <Segmented

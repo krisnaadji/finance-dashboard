@@ -11,6 +11,8 @@ import { categoryTone as tone } from '@/lib/category-tone';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { Chip } from '@/ui/Chip';
 import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
+import { cn } from '@/lib/cn';
 import { Sheet } from '@/ui/Sheet';
 import { Skeleton } from '@/ui/Skeleton';
 
@@ -43,7 +45,6 @@ interface Props {
   partialEdges?: boolean;
 }
 
-const icon = { viewBox: '0 0 20 20', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 /** Accessible name for a row: description, else category, else date. */
 function rowLabelOf(txn: Transaction, locale: CategoryLocale, fallback: string) {
   return (txn.description ?? '').trim() || (txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : '') || formatDate(txn.date, locale) || fallback;
@@ -208,9 +209,9 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
       {catalogLoading && editing && <p role="status" className="p-3 text-sm text-muted">{h('loading')}</p>}
       {catalogError && <div role="alert" className="flex flex-wrap items-center gap-3 p-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
       {groups.map((group, gi) => (
-        <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)} className="mb-2 last:mb-0">
-          <header className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft px-1">
-            <h3 className="min-w-0 truncate text-xs font-medium text-muted">{formatDate(group.date, locale)}</h3>
+        <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)}>
+          <header className="flex items-center justify-between gap-3 pt-3.5 pb-1.5 md:pt-4 md:pb-2">
+            <h3 className="min-w-0 truncate text-xs font-semibold text-muted">{formatDate(group.date, locale)}</h3>
             {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && (
               <>
                 <span className="sr-only">{t('dayTotal')}</span>
@@ -220,39 +221,53 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
           </header>
           <ul>
             {group.rows.map(txn => (
-              <li key={txn.id} className="border-b border-line-soft px-1 py-2 last:border-b-0">
-                {editing === txn.id && layout === 'wide' ? editor(txn.id, 'wide') : (
-                  <div className="flex items-start gap-3">
-                    {isGroup && txn.recorded_by_name && (
-                      <span data-avatar aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-well text-xs font-medium text-muted">
-                        {txn.recorded_by_name.trim().charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{txn.description}</p>
-                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                        <Chip tone={txn.categories ? tone(txn.categories.id) : 5}>
-                          {txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : h('uncategorized')}
-                        </Chip>
-                        {isGroup && txn.recorded_by_name && <span className="text-xs text-muted">{t('recordedBy', { name: txn.recorded_by_name })}</span>}
-                        {isGroup && txn.edited_by_name && <span className="text-xs text-muted">{t('editedBy', { name: txn.edited_by_name })}</span>}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1 md:flex-row md:items-center md:gap-3">
-                      <Amount value={txn.amount} kind={txn.type === 'income' ? 'income' : 'expense'} className="text-sm" />
-                      <div className="flex gap-1">
-                        <Key onClick={() => startEdit(txn)} aria-label={t('editRow', { description: label(txn) })} className="size-11 px-0!">
-                          <svg {...icon}><path d="M3 17h3.5L16 7.5 12.5 4 3 13.5V17zM10.5 6l3.5 3.5" /></svg>
-                        </Key>
-                        {isOwner !== false && (
-                          <Key onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: label(txn) })} className="size-11 px-0!">
-                            <svg {...icon}><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" /></svg>
-                          </Key>
+              <li key={txn.id} className="border-t border-line-soft py-2.5">
+                {editing === txn.id && layout === 'wide' ? editor(txn.id, 'wide') : (() => {
+                  const chip = (
+                    <Chip tone={txn.categories ? tone(txn.categories.id) : 5}>
+                      {txn.categories ? categoryPath(txn.categories, txn.parent ? [txn.parent, txn.categories] : [txn.categories], locale) : h('uncategorized')}
+                    </Chip>
+                  );
+                  const people = isGroup && (txn.recorded_by_name || txn.edited_by_name) && (
+                    <span className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted">
+                      {txn.recorded_by_name && <span>{t('recordedBy', { name: txn.recorded_by_name })}</span>}
+                      {txn.edited_by_name && <span>{t('editedBy', { name: txn.edited_by_name })}</span>}
+                    </span>
+                  );
+                  const wide = layout === 'wide';
+                  return (
+                    <div className={wide ? 'grid grid-cols-[minmax(0,1fr)_9.5rem_auto_auto] items-center gap-3.5' : 'flex items-center gap-3'}>
+                      <div className="flex min-w-0 items-center gap-3">
+                        {isGroup && txn.recorded_by_name && (
+                          <span data-avatar aria-hidden className={cn('avatar', txn.recorded_by_name.trim().charCodeAt(0) % 2 === 0 && 'avatar-soft')}>
+                            {txn.recorded_by_name.trim().charAt(0).toUpperCase()}
+                          </span>
                         )}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{txn.description}</p>
+                          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            {!wide && chip}
+                            {people}
+                          </div>
+                        </div>
+                      </div>
+                      {wide && <div className="min-w-0">{chip}</div>}
+                      <div className={wide ? 'contents' : 'flex shrink-0 flex-col items-end'}>
+                        <Amount value={txn.amount} kind={txn.type === 'income' ? 'income' : 'expense'} className="justify-self-end text-sm font-semibold" />
+                        <div className="-mr-2 flex justify-self-end">
+                          <Key variant="ghost" onClick={() => startEdit(txn)} aria-label={t('editRow', { description: label(txn) })} className="px-0">
+                            <Icon name="edit" />
+                          </Key>
+                          {isOwner !== false && (
+                            <Key variant="ghost" onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: label(txn) })} className="px-0">
+                              <Icon name="trash" />
+                            </Key>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </li>
             ))}
           </ul>

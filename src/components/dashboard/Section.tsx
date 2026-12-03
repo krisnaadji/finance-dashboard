@@ -17,15 +17,18 @@ type Props = SectionState & {
   skeleton: ReactNode;
   /** Called only when loaded, so it may assume data is present. */
   children: () => ReactNode;
+  /** Small muted label instead of a section title (the lead figure carries the weight). */
+  eyebrow?: boolean;
+  className?: string;
 };
 
 // One frame for all states: the panel and heading stay put, only the body swaps (no layout shift).
-export function Section({ id, title, action, loading, error, onRetry, skeleton, children }: Props) {
+export function Section({ id, title, action, loading, error, onRetry, skeleton, children, eyebrow, className }: Props) {
   const t = useTranslations('hierarchy');
   return (
-    <Panel id={id} aria-labelledby={`${id}-title`} aria-busy={loading || undefined} className="min-w-0">
-      <div className="mb-3 flex min-h-11 items-center justify-between gap-2">
-        <h2 id={`${id}-title`} className="min-w-0 truncate text-sm font-medium text-muted">{title}</h2>
+    <Panel id={id} aria-labelledby={`${id}-title`} aria-busy={loading || undefined} className={cn('min-w-0 p-5', className ?? 'md:px-6.5 md:py-6')}>
+      <div className={cn('flex items-center justify-between gap-2', action ? 'mb-3 min-h-11' : 'mb-4 md:mb-4.5')}>
+        <h2 id={`${id}-title`} className={cn('min-w-0 truncate', eyebrow ? 'text-sm font-medium text-muted' : 'text-base font-semibold tracking-tight')}>{title}</h2>
         {action}
       </div>
       {error ? (

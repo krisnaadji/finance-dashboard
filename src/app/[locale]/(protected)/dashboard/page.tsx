@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
 import { CyclePanel } from '@/components/dashboard/CyclePanel';
 import { MonthlyChart } from '@/components/dashboard/MonthlyChart';
 import { CategoryBreakdown } from '@/components/dashboard/CategoryBreakdown';
@@ -15,6 +15,8 @@ import { calendarMonth } from '@/lib/business-date';
 import type { Summary } from '@/lib/reporting-contract';
 import type { Category, CategoryLocale } from '@/lib/categories';
 import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
+import { PageHeader } from '@/ui/PageHeader';
 
 interface Budget { id: string; category_id: string; amount: string }
 export default function DashboardPage() {
@@ -28,6 +30,7 @@ export default function DashboardPage() {
   const [trend, setTrend] = useState<Summary['byMonth'] | null>(null); const [trendError, setTrendError] = useState('');
   const [loadingTrend, setLoadingTrend] = useState(false); const [showTrend, setShowTrend] = useState(false);
   const [addOpen, setAddOpen] = useState(false); const [tick, setTick] = useState(0);
+  const [periodOpen, setPeriodOpen] = useState(false);
   useEffect(() => { setAddOpen(false); }, [accountId]);
   const periodReady = period.valid && (period.mode !== 'salary_cycle' || period.resolvedAccountId === accountId);
   const scope = `${accountId}|${period.from}|${period.to}|${periodReady}|${locale}|${tick}`;
@@ -73,17 +76,17 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{s('title')}</h1>
-          <p className="mt-0.5 text-sm text-muted">{now}</p>
-        </div>
-        <Key variant="ink" className="shrink-0" onClick={() => setAddOpen(true)}>
-          <svg aria-hidden width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 1v10M1 6h10" /></svg>
-          <span className="hidden sm:inline">{t('addTransaction')}</span>
-          <span className="sm:hidden">{d('add')}</span>
-        </Key>
-      </header>
+      <PageHeader
+        title={s('title')}
+        subtitle={now}
+        actions={<>
+          <PeriodKey value={period} open={periodOpen} onToggle={() => setPeriodOpen(o => !o)} controls="dash-period" compact />
+          <Key variant="ink" aria-label={t('addTransaction')} className="max-md:px-0 md:px-5" onClick={() => setAddOpen(true)}>
+            <Icon name="plus" strokeWidth={2.2} />
+            <span className="max-md:sr-only">{d('add')}</span>
+          </Key>
+        </>}
+      />
 
       <AddTransactionModal
         accountId={accountId}
@@ -92,24 +95,26 @@ export default function DashboardPage() {
         onCreated={() => setTick((n) => n + 1)}
       />
 
-      <PeriodControl accountId={accountId} value={period} onChange={setPeriod} className="mb-5" />
+      <PeriodControl id="dash-period" collapsed={!periodOpen} accountId={accountId} value={period} onChange={setPeriod} className="panel mb-4 p-4 md:mb-5 md:p-5" />
 
       <p role="status" className="sr-only">{pending ? t('loading') : ''}</p>
       <p role="alert" className="sr-only">{error || trendError}</p>
 
       {(pending || summary || error) && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="min-w-0 md:col-span-2">
-            <CyclePanel summary={summary} from={period.from} to={period.to} end={cycleEnd} today={today()} {...state} />
+        <div className="flex flex-col gap-4 md:gap-5">
+          <CyclePanel summary={summary} from={period.from} to={period.to} end={cycleEnd} today={today()} {...state} />
+          <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <MonthlyChart id="dash-monthly" title={d('monthly')} byMonth={summary?.byMonth ?? null} {...state} />
+            <CategoryBreakdown key={`${accountId}|${period.from}|${period.to}`} categories={summary?.categories ?? []} details={summary?.categoryDetails ?? []} catalog={categories} {...state} />
           </div>
-          <MonthlyChart id="dash-monthly" title={d('monthly')} byMonth={summary?.byMonth ?? null} {...state} />
-          <CategoryBreakdown key={`${accountId}|${period.from}|${period.to}`} categories={summary?.categories ?? []} details={summary?.categoryDetails ?? []} catalog={categories} {...state} />
-          <BudgetList budgets={budgets} categories={categories} monthly={monthlySummary} {...state} />
-          <TopTransactions expenses={summary?.topExpenses ?? []} incomes={summary?.topIncomes ?? []} {...state} />
+          <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <BudgetList budgets={budgets} categories={categories} monthly={monthlySummary} {...state} />
+            <TopTransactions expenses={summary?.topExpenses ?? []} incomes={summary?.topIncomes ?? []} {...state} />
+          </div>
         </div>
       )}
 
-      <div className="mt-4">
+      <div className="mt-4 md:mt-5">
         {!showTrend ? (
           <Key className="w-full" onClick={showHistory} disabled={loadingTrend}>{t('showHistory')}</Key>
         ) : (

@@ -12,6 +12,8 @@ import type { Budget } from '@/lib/budget-state';
 import { CategoryForm } from '@/components/categories/CategoryForm';
 import { Key } from '@/ui/Key';
 import { Sheet } from '@/ui/Sheet';
+import { Icon } from '@/ui/Icon';
+import { PageHeader } from '@/ui/PageHeader';
 
 const blank = { name_id: '', name_en: '', parent_id: '', type: 'expense' as CategoryType, budget: '' };
 
@@ -127,10 +129,15 @@ export default function CategoriesPage() {
   }
   const parents = cats.filter(c => c.is_active && !c.parent_id && c.type === form.type && c.code !== 'salary');
   return <div className="min-w-0 max-w-4xl">
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h1 className="min-w-0 text-xl font-semibold">{t('categories')}</h1>
-      {owner && <Key variant="ink" onClick={() => open()} disabled={!accountId || loading || !!error}>+ {t('addCategory')}</Key>}
-    </div>
+    <PageHeader
+      title={t('categories')}
+      actions={owner && (
+        <Key variant="ink" onClick={() => open()} disabled={!accountId || loading || !!error} aria-label={t('addCategory')} className="max-md:px-0 md:px-5">
+          <Icon name="plus" strokeWidth={2.2} />
+          <span className="max-md:sr-only">{t('addCategory')}</span>
+        </Key>
+      )}
+    />
     <CategoryList cats={cats} budgets={budgets} summary={summary} owner={owner} locale={locale} loading={loading} error={error} onRetry={() => setTick(n => n + 1)} onEdit={open} onRemove={remove} />
     <p className="mt-4 text-xs text-muted">{t('legacyBudgetNote')}</p>
     {/* Dismissal (Escape, backdrop) is ignored while saving, like the Cancel key. */}

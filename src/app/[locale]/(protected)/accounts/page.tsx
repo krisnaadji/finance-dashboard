@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/PageState';
 import { Input, Select } from '@/ui/Field';
 import { Key } from '@/ui/Key';
 import { Panel } from '@/ui/Panel';
+import { PageHeader } from '@/ui/PageHeader';
 
 export default function AccountsPage() {
   const t = useTranslations('accounts');
@@ -149,8 +150,8 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="max-w-2xl min-w-0">
-      <h1 className="mb-4 text-xl font-semibold">{t('title')}</h1>
+    <div className="max-w-3xl min-w-0">
+      <PageHeader title={t('title')} />
 
       <Panel className="mb-4">
         <h2 className="mb-1 text-sm font-medium text-muted">{t('displayName')}</h2>
