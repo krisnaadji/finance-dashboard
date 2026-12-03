@@ -18,9 +18,9 @@ type Props<T extends string> = {
 };
 
 export function Segmented<T extends string>({ value, onChange, options, ariaLabel, fill, tone = 'plain', itemClassName, className, compact }: Props<T>) {
-  itemClassName ??= compact ? 'min-h-11 md:min-h-6 md:rounded-lg md:px-2 md:text-xs' : 'min-h-11 md:min-h-9';
+  itemClassName ??= compact ? 'min-h-11 md:min-h-5 md:rounded-md md:px-1.5 md:text-[0.6875rem]' : 'min-h-11 md:min-h-9';
   return (
-    <div role="group" aria-label={ariaLabel} className={cn('seg gap-1 p-1', compact && 'md:gap-0.5 md:rounded-[0.625rem] md:p-0.5', fill ? 'seg-fill' : 'inline-flex', tone === 'ink' && 'seg-ink', className)}>
+    <div role="group" aria-label={ariaLabel} className={cn('seg gap-1 p-1', compact && 'md:gap-px md:rounded-lg md:p-0.5', fill ? 'seg-fill' : 'inline-flex', tone === 'ink' && 'seg-ink', className)}>
       {options.map((o) => (
         <button
           key={o.value}

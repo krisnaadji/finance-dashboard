@@ -34,8 +34,8 @@ export function ThemeSwitcher() {
   const next = nextTheme(pref);
   return (
     <>
-      <div className="fold-hide flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-3 text-[0.90625rem] font-medium text-muted max-md:py-1.5 md:min-h-8 md:pl-2.5 md:text-[0.8125rem]">
-        <Icon name={ICON[pref]} size={18} />
+      <div className="fold-hide flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-3 text-[0.90625rem] font-medium text-muted max-md:py-1.5 md:min-h-7 md:gap-x-2 md:pl-2.5 md:text-xs">
+        <Icon name={ICON[pref]} size={18} className="shrink-0 md:hidden" />
         <span className="min-w-0 flex-1 truncate">{t('label')}</span>
         <Segmented
           ariaLabel={t('label')}
@@ -43,11 +43,11 @@ export function ThemeSwitcher() {
           onChange={applyTheme}
           compact
           className="max-md:flex max-md:w-full"
-          itemClassName="min-h-11 max-md:flex-1 md:min-h-6 md:min-w-7 md:rounded-lg md:px-1.5"
+          itemClassName="min-h-11 max-md:flex-1 md:min-h-5 md:min-w-5 md:rounded-md md:px-1"
           options={THEMES.map((v) => ({
             value: v,
             label: (
-              <span className="inline-flex items-center justify-center gap-1.5">
+              <span className="inline-flex items-center justify-center gap-1.5 md:[&_svg]:size-3">
                 <Icon name={ICON[v]} size={16} />
                 <span className="md:sr-only">{t(v)}</span>
               </span>
@@ -58,7 +58,7 @@ export function ThemeSwitcher() {
       <button
         type="button"
         aria-label={t('cycle', { current: t(pref), next: t(next) })}
-        className="nav-item fold-only w-full justify-center"
+        className="nav-item fold-only w-full justify-center md:min-h-7"
         onClick={() => applyTheme(next)}
       >
         <Icon name={ICON[pref]} size={18} />

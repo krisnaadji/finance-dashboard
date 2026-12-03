@@ -125,6 +125,6 @@ describe('ThemeSwitcher', () => {
   });
   it('phone targets are 44px, desktop is compact', () => {
     expect(render()).toContain('min-h-11');
-    expect(render()).toContain('md:min-h-6');
+    expect(render()).toContain('md:min-h-5');
   });
 });

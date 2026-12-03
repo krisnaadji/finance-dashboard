@@ -103,16 +103,16 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
             type="button"
             aria-label={folded ? t('unfold') : t('fold')}
             aria-pressed={folded}
-            className={cn('nav-item hidden w-full md:flex md:min-h-8', folded && 'md:justify-center')}
+            className={cn('nav-item hidden w-full md:flex md:min-h-7', folded && 'md:justify-center')}
             onClick={toggleFold}
           >
             <Icon name={folded ? 'unfold' : 'fold'} size={18} />
             <span className="fold-hide">{folded ? t('unfold') : t('fold')}</span>
           </button>
-          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted md:min-h-8 md:gap-2.5 md:pl-2.5 md:text-[0.8125rem]">
-            <Icon name="globe" size={18} />
+          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted md:min-h-7 md:gap-2 md:pl-2.5 md:text-xs">
+            <Icon name="globe" size={18} className="shrink-0 md:hidden" />
             <span className="min-w-0 flex-1 truncate">{l('label')}</span>
-            <div className="w-25 shrink-0 md:w-20"><LanguageSwitcher /></div>
+            <div className="w-25 shrink-0 md:w-auto"><LanguageSwitcher /></div>
           </div>
           <ThemeSwitcher />
           <SignOutButton folded={folded} />
