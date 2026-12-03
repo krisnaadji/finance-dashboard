@@ -38,7 +38,7 @@ export function LanguageSwitcher() {
             e.preventDefault();
             switchLocale(loc);
           }}
-          className="seg-item min-h-11 min-w-11 flex-1 cursor-pointer select-none text-sm font-medium"
+          className="seg-item min-h-11 min-w-11 flex-1 md:min-h-8 cursor-pointer select-none text-sm font-medium"
         >
           {loc === 'id' ? 'ID' : 'EN'}
         </button>

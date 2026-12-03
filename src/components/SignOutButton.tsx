@@ -19,7 +19,7 @@ export function SignOutButton({ folded = false }: { folded?: boolean }) {
 
   return (
     <button type="button" onClick={signOut} aria-label={t('signOut')} className={cn('nav-item w-full', folded && 'md:justify-center')}>
-      <Icon name="signOut" size={19} />
+      <Icon name="signOut" size={18} />
       <span className="fold-hide">{t('signOut')}</span>
     </button>
   );

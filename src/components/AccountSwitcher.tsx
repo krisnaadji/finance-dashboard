@@ -117,11 +117,11 @@ export function AccountSwitcher({ folded = false }: { folded?: boolean }) {
       <Select.Trigger
         data-account-trigger
         aria-label={`${t('title')}: ${active.name}`}
-        className={cn('key flex min-h-11 w-full items-center gap-2.5 rounded-well px-2.75 py-2 text-left', folded && 'md:justify-center md:px-0')}
+        className={cn('key flex min-h-11 w-full items-center gap-2.5 rounded-well px-2.75 py-2 text-left md:min-h-0 md:gap-2 md:rounded-control md:py-1.5', folded && 'md:justify-center md:px-0')}
       >
         <Initial name={active.name} />
         <span className="fold-hide min-w-0 flex-1 leading-tight">
-          <span className="block truncate text-sm font-semibold">{active.name}</span>
+          <span className="block truncate text-sm font-semibold md:text-[0.8125rem]">{active.name}</span>
           <span className="block truncate text-xs text-muted">{typeLabel(active)}</span>
         </span>
         <Icon name="updown" size={16} className="fold-hide shrink-0 text-muted" />

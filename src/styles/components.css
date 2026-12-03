@@ -405,10 +405,37 @@
   }
 }
 
-/* Desktop density: nav and menu rows are 40px; phone keeps 44px. Must stay after the base rules. */
+/* Desktop density: sidebar rows 36px at 14px, menu rows 40px; phone keeps 44px. Must stay after the base rules. */
 @media (min-width: 768px) {
-  .nav-item,
   .menu-item {
     min-height: 2.5rem;
+  }
+  .nav-item {
+    min-height: 2.25rem;
+    gap: 0.625rem;
+    padding: 0 0.625rem;
+    border-radius: 11px;
+    font-size: 0.875rem;
+  }
+  .shell-side {
+    width: 15rem;
+    gap: 0.25rem;
+    padding: 0.875rem 0.75rem;
+  }
+  .shell-side[data-folded='true'] {
+    width: 4.5rem;
+    padding-inline: 0.625rem;
+  }
+  .brand-key {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    box-shadow: 0 3px 0 var(--key-edge-1), 0 4px 0 var(--key-edge-2);
+  }
+  .shell-side .avatar {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.6875rem;
   }
 }

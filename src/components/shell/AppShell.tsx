@@ -13,9 +13,9 @@ import { NavItems } from './NavItems';
 
 function Brand({ folded }: { folded: boolean }) {
   return (
-    <div className={cn('flex items-center gap-2.75 px-1 pt-1 pb-3.5', folded && 'md:justify-center md:px-0')}>
+    <div className={cn('flex items-center gap-2.75 px-1 pt-1 pb-3.5 md:gap-2.5 md:pt-0.5 md:pb-2.5', folded && 'md:justify-center md:px-0')}>
       <span aria-hidden className="brand-key">F</span>
-      <span className="fold-hide text-[1.0625rem] font-semibold tracking-tight">FinanceBot</span>
+      <span className="fold-hide text-[1.0625rem] font-semibold tracking-tight md:text-[0.9375rem]">FinanceBot</span>
     </div>
   );
 }
@@ -86,10 +86,11 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
           </Key>
         </div>
         <AccountSwitcher folded={folded} />
-        <nav className="mt-3.5 flex flex-col gap-0.75">
+        <nav className="mt-3.5 flex flex-col gap-0.75 md:mt-2 md:gap-0.5">
           <NavItems variant="sidebar" folded={folded} />
         </nav>
-        <div className="mt-auto flex flex-col gap-0.5 pt-2">
+        <div className="mt-auto flex flex-col gap-2 pt-2 md:gap-1.5">
+          <div className="flex flex-col gap-0.5">
           <button
             type="button"
             aria-label={folded ? t('unfold') : t('fold')}
@@ -97,15 +98,16 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
             className={cn('nav-item hidden w-full md:flex', folded && 'md:justify-center')}
             onClick={toggleFold}
           >
-            <Icon name={folded ? 'unfold' : 'fold'} size={19} />
+            <Icon name={folded ? 'unfold' : 'fold'} size={18} />
             <span className="fold-hide">{folded ? t('unfold') : t('fold')}</span>
           </button>
-          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted">
-            <Icon name="globe" size={19} />
+          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted md:min-h-9 md:gap-2.5 md:pl-2.5 md:text-sm">
+            <Icon name="globe" size={18} />
             <span className="min-w-0 flex-1 truncate">{l('label')}</span>
             <div className="w-25 shrink-0"><LanguageSwitcher /></div>
           </div>
           <SignOutButton folded={folded} />
+          </div>
         </div>
       </aside>
 
