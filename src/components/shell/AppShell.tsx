@@ -6,23 +6,25 @@ import { AccountSwitcher } from '@/components/AccountSwitcher';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SignOutButton } from '@/components/SignOutButton';
 import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
 import { foldedCookie } from '@/lib/sidebar-state';
 import { NavItems } from './NavItems';
 
-function Brand() {
+function Brand({ folded }: { folded: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-control bg-key-ink text-sm font-bold text-[var(--on-key)]">F</span>
-      <span className="fold-hide text-sm font-semibold tracking-tight">FinanceBot</span>
+    <div className={cn('flex items-center gap-2.75 px-1 pt-1 pb-3.5', folded && 'md:justify-center md:px-0')}>
+      <span aria-hidden className="brand-key">F</span>
+      <span className="fold-hide text-[1.0625rem] font-semibold tracking-tight">FinanceBot</span>
     </div>
   );
 }
 
-// One sidebar instance: fixed at >=768px (256px, 80px folded), off-canvas drawer below.
+// One sidebar instance: sticky at >=768px (256px, 80px folded), off-canvas drawer below.
 // A single mount keeps AccountSwitcher's module-level store and element ids unique.
 export function AppShell({ initialFolded, children }: { initialFolded: boolean; children: ReactNode }) {
   const t = useTranslations('nav');
+  const l = useTranslations('language');
   const pathname = usePathname();
   const [folded, setFolded] = useState(initialFolded);
   const [open, setOpen] = useState(false);
@@ -45,7 +47,8 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
       asideRef.current?.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-      const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+      // Escape inside the account list closes only that list.
+      const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !(e.target as Element | null)?.closest?.('[role="listbox"]') && setOpen(false);
       window.addEventListener('keydown', onKey);
       return () => {
         document.body.style.overflow = prevOverflow;
@@ -76,39 +79,44 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
         role={open ? 'dialog' : undefined}
         aria-modal={open || undefined}
       >
-        <div className={cn('flex items-center justify-between gap-2 p-4', folded && 'md:justify-center')}>
-          <Brand />
+        <div className="flex items-start justify-between gap-2">
+          <Brand folded={folded} />
           <Key data-drawer-close aria-label={t('close')} className="md:hidden" onClick={() => setOpen(false)}>
-            <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <Icon name="close" size={20} strokeWidth={2} />
           </Key>
         </div>
-        <div className="fold-hide px-3 pb-3"><AccountSwitcher /></div>
-        <nav className="flex flex-1 flex-col gap-1 px-3 py-2">
+        <AccountSwitcher folded={folded} />
+        <nav className="mt-3.5 flex flex-col gap-0.75">
           <NavItems variant="sidebar" folded={folded} />
         </nav>
-        <div className="flex flex-col gap-2 p-3">
-          <div className="fold-hide"><LanguageSwitcher /></div>
-          <SignOutButton />
-          <Key
+        <div className="mt-auto flex flex-col gap-0.5 pt-2">
+          <button
+            type="button"
             aria-label={folded ? t('unfold') : t('fold')}
             aria-pressed={folded}
-            className="hidden md:inline-flex"
+            className={cn('nav-item hidden w-full md:flex', folded && 'md:justify-center')}
             onClick={toggleFold}
           >
-            <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn(folded && 'rotate-180')}><path d="m15 6-6 6 6 6" /></svg>
+            <Icon name={folded ? 'unfold' : 'fold'} size={19} />
             <span className="fold-hide">{folded ? t('unfold') : t('fold')}</span>
-          </Key>
+          </button>
+          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted">
+            <Icon name="globe" size={19} />
+            <span className="min-w-0 flex-1 truncate">{l('label')}</span>
+            <div className="w-24 shrink-0"><LanguageSwitcher /></div>
+          </div>
+          <SignOutButton folded={folded} />
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header ref={headerRef} inert={open || undefined} className="flex items-center gap-3 p-3 md:hidden">
-          <Key aria-label={t('menu')} aria-expanded={open} onClick={() => setOpen(true)}>
-            <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Phone: the menu key sits on the page title row (PageHeader leaves room for it). */}
+        <header ref={headerRef} inert={open || undefined} className="absolute top-4 left-4 z-10 md:hidden">
+          <Key aria-label={t('menu')} aria-expanded={open} className="px-0" onClick={() => setOpen(true)}>
+            <Icon name="menu" size={20} />
           </Key>
-          <Brand />
         </header>
-        <main inert={open || undefined} className="min-w-0 flex-1 p-4 pb-28 md:p-8">{children}</main>
+        <main inert={open || undefined} className="min-w-0 flex-1 px-4 pt-4 pb-28 md:px-9 md:pt-6.5 md:pb-8">{children}</main>
       </div>
 
       <nav inert={open || undefined} aria-label={t('primary')} className="shell-tabs md:hidden">

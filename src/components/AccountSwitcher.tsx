@@ -1,7 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Select } from '@base-ui/react/select';
 import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
+import { cn } from '@/lib/cn';
 
 interface Account {
   id: string;
@@ -64,7 +67,7 @@ export function useAccountType() {
   return type;
 }
 
-export function AccountSwitcher() {
+export function AccountSwitcher({ folded = false }: { folded?: boolean }) {
   const t = useTranslations('accounts');
   const h = useTranslations('hierarchy');
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -107,24 +110,44 @@ export function AccountSwitcher() {
     _set(account.id, account.role, account.type);
   }
 
+  const active = accounts.find(a => a.id === current) ?? accounts[0];
+  const typeLabel = (a: Account) => (a.type === 'group' ? t('group') : t('personal'));
   return (
-    <div className="px-1">
-      <label htmlFor="account-switcher" className="mb-1.5 block px-2 text-xs text-muted">
-        {t('title')}
-      </label>
-      <select id="account-switcher"
-        value={current}
-        onChange={(e) => handleChange(e.target.value)}
-        className="well min-h-11 cursor-pointer px-3 text-sm"
+    <Select.Root value={active.id} onValueChange={(v) => typeof v === 'string' && handleChange(v)}>
+      <Select.Trigger
+        data-account-trigger
+        aria-label={`${t('title')}: ${active.name}`}
+        className={cn('key flex min-h-11 w-full items-center gap-2.5 rounded-well px-2.75 py-2 text-left', folded && 'md:justify-center md:px-0')}
       >
-        {accounts.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name}
-          </option>
-        ))}
-      </select>
-    </div>
+        <Initial name={active.name} />
+        <span className="fold-hide min-w-0 flex-1 leading-tight">
+          <span className="block truncate text-sm font-semibold">{active.name}</span>
+          <span className="block truncate text-xs text-muted">{typeLabel(active)}</span>
+        </span>
+        <Icon name="updown" size={16} className="fold-hide shrink-0 text-muted" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={8} alignItemWithTrigger={false} align="start" className="z-60">
+          <Select.Popup className="menu-popup">
+            {accounts.map((a) => (
+              <Select.Item key={a.id} value={a.id} className="menu-item">
+                <Initial name={a.name} />
+                <span className="min-w-0 flex-1 leading-tight">
+                  <Select.ItemText className="block truncate text-sm">{a.name}</Select.ItemText>
+                  <span className="block truncate text-xs font-normal text-muted">{typeLabel(a)}</span>
+                </span>
+                <Select.ItemIndicator className="text-text"><Icon name="check" size={16} strokeWidth={2.2} /></Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   );
+}
+
+function Initial({ name }: { name: string }) {
+  return <span aria-hidden className="avatar">{name.trim().charAt(0).toUpperCase()}</span>;
 }
 
 function _set(id: string, role: string, type: string) {

@@ -24,6 +24,9 @@
   --btn-edge-2: #BDB8AC;
   --key-edge-1: #1E1D1B;
   --key-edge-2: #0E0D0C;
+  /* Decorative rings: inset wells and pressed items (not field borders; fields use --field-border). */
+  --well-ring: #D2CDC1;
+  --pressed-ring: #CFCABE;
 
   --cat-1: #4F6F92;
   --cat-2: #A8692A;
@@ -50,6 +53,7 @@
   --color-expense: var(--expense);
   --color-field-border: var(--field-border);
   --color-key-ink: var(--key-ink);
+  --color-on-key: var(--on-key);
   --color-cat-1: var(--cat-1);
   --color-cat-2: var(--cat-2);
   --color-cat-3: var(--cat-3);
@@ -62,4 +66,5 @@
 @theme {
   --radius-panel: 16px;
   --radius-control: 12px;
+  --radius-well: 14px;
 }
