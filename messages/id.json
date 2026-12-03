@@ -58,7 +58,12 @@
     "deleteConfirmTitle": "Hapus transaksi",
     "dayTotal": "Total hari",
     "editingRow": "Mengedit · {description} · {date}",
-    "list": "Daftar transaksi"
+    "list": "Daftar transaksi",
+    "summaryLabel": "Periode terpilih dan total",
+    "netResult": "Selisih bersih",
+    "removeFilter": "Hapus filter: {label}",
+    "today": "Hari ini",
+    "yesterday": "Kemarin"
   },
   "addTransaction": {
     "title": "Tambah Transaksi",

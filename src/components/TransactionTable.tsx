@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { TransactionEditor, type EditForm } from '@/components/TransactionEditor';
 import { Amount } from '@/components/dashboard/Section';
 import { categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
-import { formatIDR, formatDate } from '@/lib/utils';
+import { formatIDR, formatDate, friendlyDay } from '@/lib/utils';
 import { groupByDate } from '@/lib/group-by-date';
 import { cents } from '@/lib/money';
 import { categoryTone as tone } from '@/lib/category-tone';
@@ -99,6 +99,17 @@ function DayTotal({ total, label }: { total: string; label: string }) {
       <span>{label}</span>
       <span className="font-semibold tabular-nums">{`${sign}${formatIDR(total.replace('-', ''))}`}</span>
     </span>
+  );
+}
+
+/** "Today · Thu, Dec 3" / "Yesterday · Wed, Dec 2" / "Tue, Nov 3": weekday, day and month, locale aware. */
+function DayHeading({ date, locale, today, yesterday }: { date: string; locale: string; today: string; yesterday: string }) {
+  const { text, relative } = friendlyDay(date, locale);
+  return (
+    <h3 className="flex min-w-0 items-baseline gap-1.5 truncate text-[0.8125rem] font-semibold text-muted">
+      {relative && <span className="text-text">{relative === 'today' ? today : yesterday}<span aria-hidden className="ml-1.5 font-normal text-muted">·</span></span>}
+      <span className="truncate">{text}</span>
+    </h3>
   );
 }
 
@@ -221,7 +232,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
       {groups.map((group, gi) => (
         <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)}>
           <header className="flex items-center justify-between gap-3 pt-3.5 pb-1.5 md:pt-4 md:pb-2">
-            <h3 className="min-w-0 truncate text-xs font-semibold text-muted">{formatDate(group.date, locale)}</h3>
+            <DayHeading date={group.date} locale={locale} today={t('today')} yesterday={t('yesterday')} />
             {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && (
               <DayTotal total={group.total} label={t('dayTotal')} />
             )}

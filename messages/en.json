@@ -58,7 +58,12 @@
     "deleteConfirmTitle": "Delete transaction",
     "dayTotal": "Day total",
     "editingRow": "Editing · {description} · {date}",
-    "list": "Transactions list"
+    "list": "Transactions list",
+    "summaryLabel": "Selected period and totals",
+    "netResult": "Net result",
+    "removeFilter": "Remove filter: {label}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "addTransaction": {
     "title": "Add Transaction",

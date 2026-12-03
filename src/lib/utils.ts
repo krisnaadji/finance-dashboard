@@ -1,4 +1,4 @@
-import { businessDate, currentMonthRange } from './business-date';
+import { businessDate, currentMonthRange, shiftCivilDay } from './business-date';
 import { formatMoney } from './money';
 
 export function formatIDR(amount: string | number): string {
@@ -12,6 +12,22 @@ export function formatDate(dateStr: string, locale = 'id-ID'): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/** "Nov 1 – 30, 2026" / "1–30 Nov 2026": one locale-aware range, a single date when from === to. */
+export function formatRange(from: string, to: string, locale = 'id-ID'): string {
+  const f = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return f.formatRange(new Date(from + 'T00:00:00Z'), new Date(to + 'T00:00:00Z'));
+}
+
+/** Day heading: weekday + day + month ("Tue, Nov 3"), the year only when it is not the current one; `relative` marks today/yesterday. */
+export function friendlyDay(dateStr: string, locale: string, todayStr = today()): { text: string; relative?: 'today' | 'yesterday' } {
+  const sameYear = dateStr.slice(0, 4) === todayStr.slice(0, 4);
+  const text = new Date(dateStr + 'T00:00:00Z').toLocaleDateString(locale, {
+    weekday: 'short', day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'UTC',
+  });
+  const relative = dateStr === todayStr ? 'today' : dateStr === shiftCivilDay(todayStr, -1) ? 'yesterday' : undefined;
+  return { text, relative };
 }
 
 export function startOfMonth(): string {

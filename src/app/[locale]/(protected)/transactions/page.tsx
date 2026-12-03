@@ -16,13 +16,13 @@ import { useIsNarrow } from '@/lib/use-is-narrow';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
 import { parseTransactionFilters } from '@/lib/transaction-filters';
-import { formatIDR } from '@/lib/utils';
+import { TransactionSummary } from '@/components/TransactionSummary';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 99999];
 function initialQuery() { return typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search); }
 
 export default function TransactionsPage() {
-  const t = useTranslations('transactions'); const h = useTranslations('hierarchy');
+  const t = useTranslations('transactions'); const h = useTranslations('hierarchy'); const p = useTranslations('period');
   const locale = useLocale() as CategoryLocale;
   const accountId = useAccountId(); const owner = useAccountRole() === 'owner'; const group = useAccountType() === 'group';
   const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date(), true));
@@ -123,6 +123,7 @@ export default function TransactionsPage() {
   function handleJump() { const n = Number(jumpInput); if (Number.isInteger(n) && n >= 1 && n <= totalPages) setPage(n); setJumpInput(''); }
   function clearFilters() { setType(''); setCategoryId(''); setDetail(''); setSearch(''); setDraftSearch(''); }
   const narrow = useIsNarrow();
+  const periodNames = { this_month: p('thisMonth'), salary_cycle: p('salaryCycle'), custom: p('custom') };
   const typeOptions = [{ value: '', label: h('allTypes') }, { value: 'expense', label: t('expense') }, { value: 'income', label: t('income') }];
   const detailOptions = parent && !parent.parent_id ? categories.filter(c => c.parent_id === parent.id) : [];
   const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
@@ -206,15 +207,18 @@ export default function TransactionsPage() {
       {savedNotice && <p role="status" className="mb-3 text-xs text-accent-text">{savedNotice}</p>}
       {catalogError && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
       {error && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{error} <Key onClick={() => setTick(n => n + 1)}>{h('retry')}</Key></div>}
-      {summary && <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular-nums"><span>{t('income')}: {formatIDR(summary.income)}</span><span>{t('expense')}: {formatIDR(summary.expense)}</span><span>{h('net')}: {formatIDR(summary.net)}</span></div>}
-      {/* Active filters */}
-      {hasActiveFilters && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {type && <Key className="px-3 text-xs" onClick={() => { setType(''); setCategoryId(''); }}>{type === 'income' ? t('income') : t('expense')} ×</Key>}
-          {categoryId && <Key className="px-3 text-xs" onClick={() => { setCategoryId(''); setDetail(''); }}>{parent ? categoryPath(parent, categories, locale) : ''} ×</Key>}
-          {search && <Key className="px-3 text-xs" onClick={() => { setSearch(''); setDraftSearch(''); }}>&ldquo;{search}&rdquo; ×</Key>}
-        </div>
-      )}
+      {/* Selected range, totals and the removable active filters: one chip group. */}
+      <TransactionSummary
+        summary={summary}
+        from={periodReady ? period.from : ''}
+        to={periodReady ? period.to : ''}
+        presetLabel={periodNames[period.mode]}
+        filters={[
+          ...(type ? [{ key: 'type', label: type === 'income' ? t('income') : t('expense'), onRemove: () => { setType(''); setCategoryId(''); } }] : []),
+          ...(categoryId && parent ? [{ key: 'category', label: categoryPath(parent, categories, locale), onRemove: () => { setCategoryId(''); setDetail(''); } }] : []),
+          ...(search ? [{ key: 'search', label: `“${search}”`, onRemove: () => { setSearch(''); setDraftSearch(''); } }] : []),
+        ]}
+      />
 
       {/* One frame for loading and loaded, so the page-size select keeps focus across a reload. */}
       {(busy || showList) && (
