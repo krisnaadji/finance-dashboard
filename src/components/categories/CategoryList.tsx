@@ -96,7 +96,7 @@ export function CategoryList({ cats, budgets, summary, owner, locale, loading, e
     return (
       <>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className="flex min-w-0 max-w-full flex-1 items-center gap-2" title={categoryPath(c, cats, locale)}>
+          <div className="flex min-w-0 max-w-full flex-1 basis-40 items-center gap-2" title={categoryPath(c, cats, locale)}>
             <Chip tone={categoryTone(c.id)} className="min-w-0 max-w-full"><span className="truncate">{label}</span></Chip>
             {!c.is_active && <Tag>{t('inactive')}</Tag>}
             <Tag>{c.is_custom ? t('custom') : t('default')}</Tag>
