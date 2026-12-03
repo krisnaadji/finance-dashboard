@@ -29,6 +29,16 @@ describe('ui primitives', () => {
     expect(classes).toContain('min-w-11');
   });
 
+  it('caller padding replaces the primitive default (cn does not merge utilities)', () => {
+    const key = cls(renderToStaticMarkup(h(Key, { className: 'px-0' }, 'x')))!.split(' ');
+    expect(key).toContain('px-0');
+    expect(key).not.toContain('px-4');
+    expect(cls(renderToStaticMarkup(h(Key, { className: 'md:px-5' }, 'x')))!.split(' ')).toContain('px-4');
+    const panel = cls(renderToStaticMarkup(h(Panel, { className: 'px-4 pt-1' }, 'x')))!.split(' ');
+    expect(panel).not.toContain('p-4');
+    expect(cls(renderToStaticMarkup(h(Panel, {}, 'x')))!.split(' ')).toContain('p-4');
+  });
+
   it('Skeleton is hidden from assistive tech', () => {
     const html = renderToStaticMarkup(h(Skeleton, {}));
     expect(html).toContain('data-skeleton');

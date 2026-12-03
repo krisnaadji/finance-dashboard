@@ -1,7 +1,7 @@
 /* src/app/globals.css */
 @import 'tailwindcss';
 @import '../styles/tokens.css';
-@import '../styles/components.css';
+@import '../styles/components.css' layer(components);
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
