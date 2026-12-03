@@ -13,7 +13,9 @@
     "primary": "Main navigation",
     "cycleTitle": "Salary cycle",
     "cycleDay": "Day {day} / {total}",
-    "cycleNext": "Next salary around {date}"
+    "cycleNext": "Next salary around {date}",
+    "cycleEmpty": "No cycle yet",
+    "cycleError": "Can't load right now"
   },
   "summary": {
     "title": "Dashboard",

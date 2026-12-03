@@ -13,7 +13,9 @@
     "primary": "Navigasi utama",
     "cycleTitle": "Siklus gaji",
     "cycleDay": "Hari {day} / {total}",
-    "cycleNext": "Gajian berikutnya sekitar {date}"
+    "cycleNext": "Gajian berikutnya sekitar {date}",
+    "cycleEmpty": "Belum ada siklus",
+    "cycleError": "Belum bisa dimuat"
   },
   "summary": {
     "title": "Dasbor",

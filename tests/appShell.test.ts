@@ -6,6 +6,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppShell, closesDrawer } from '../src/components/shell/AppShell';
 import { NavItems } from '../src/components/shell/NavItems';
+import { SalaryCycleView } from '../src/components/shell/SalaryCycleCard';
+import { classifyPeriod, toCycleState, type CycleState } from '../src/lib/use-salary-cycle';
 import en from '../messages/en.json';
 
 vi.stubGlobal('React', React);
@@ -48,5 +50,47 @@ describe('folded layout is md-scoped', () => {
     const html = render(React.createElement(NavItems, { variant: 'sidebar', folded: true }));
     expect(html).toContain('md:justify-center');
     expect(html).not.toMatch(/(^|[\s"])justify-center/);
+  });
+});
+
+describe('salary cycle card states', () => {
+  const view = (cycle: CycleState | undefined) => render(React.createElement(SalaryCycleView, { cycle }));
+  it('data: shows title, day, progress and next salary', () => {
+    const html = view({ status: 'ready', day: 12, total: 30, nextSalary: '2026-12-25' });
+    expect(html).toContain('Salary cycle');
+    expect(html).toContain('Day 12 / 30');
+    expect(html).toContain('Next salary around');
+  });
+  it('empty: same card, calm line, no progress', () => {
+    const html = view({ status: 'empty' });
+    expect(html).toContain('Salary cycle');
+    expect(html).toContain('No cycle yet');
+    expect(html).not.toContain('track');
+  });
+  it('failure: same card, not an error shout (no alert role)', () => {
+    const html = view({ status: 'error' });
+    expect(html).toContain('Salary cycle');
+    expect(html).toContain('Can&#x27;t load right now');
+    expect(html).not.toContain('role="alert"');
+  });
+  it('loading: a skeleton that folds away with the rail', () => {
+    const html = view(undefined);
+    expect(html).toContain('skeleton');
+    expect(html).toContain('fold-hide');
+  });
+  it('empty and failure cards are hidden only by the fold', () => {
+    for (const s of [{ status: 'empty' }, { status: 'error' }] as const) expect(view(s)).toContain('fold-hide');
+  });
+  it('classifies /api/period replies: ok, no salary, failures', () => {
+    expect(classifyPeriod(true, { ok: true, from: '2026-11-25', to: '2026-12-03' })).toEqual({ from: '2026-11-25', to: '2026-12-03' });
+    expect(classifyPeriod(false, { ok: false, reason: 'salary_not_found' })).toBe('empty');
+    expect(classifyPeriod(false, { ok: false, reason: 'query_failed' })).toBe('error');
+    expect(classifyPeriod(false, null)).toBe('error');
+    expect(classifyPeriod(true, { ok: true })).toBe('error');
+  });
+  it('a cycle that does not contain today degrades to empty, never to nothing', () => {
+    expect(toCycleState({ from: '2026-01-25', to: '2026-02-24' }, '2026-12-03')).toEqual({ status: 'empty' });
+    expect(toCycleState('error', '2026-12-03')).toEqual({ status: 'error' });
+    expect(toCycleState({ from: '2026-11-25', to: '2026-12-03' }, '2026-12-03')).toMatchObject({ status: 'ready', day: 9 });
   });
 });
