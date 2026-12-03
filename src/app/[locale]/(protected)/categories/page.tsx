@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId, useAccountRole } from '@/components/AccountSwitcher';
-import { type Category, type CategoryLocale, type CategoryType } from '@/lib/categories';
+import { categoryLabel, type Category, type CategoryLocale, type CategoryType } from '@/lib/categories';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
+import { StatChip } from '@/ui/Chip';
 import type { Summary } from '@/lib/reporting-contract';
 import { canApplyTranslation, type CategoryFormRevision } from '@/lib/category-form-state';
 import { parseAmount } from '@/lib/financial-validation';
@@ -14,6 +16,7 @@ import { Key } from '@/ui/Key';
 import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 
 const blank = { name_id: '', name_en: '', parent_id: '', type: 'expense' as CategoryType, budget: '' };
 
@@ -34,6 +37,7 @@ export default function CategoriesPage() {
   const [opened, setOpened] = useState(false);
   const [saving, setSaving] = useState(false);
   const [translating, setTranslating] = useState(false);
+  const [removing, setRemoving] = useState<Category | null>(null);
   const [formError, setFormError] = useState('');
   const [translationError, setTranslationError] = useState('');
   const revision = useRef(0);
@@ -122,15 +126,16 @@ export default function CategoriesPage() {
     finally { if (isCurrent()) setSaving(false); }
   }
   async function remove(category: Category) {
-    if (!confirm(t('confirmDelete'))) return;
+    setRemoving(null);
     const account = accountId;
     try { const r = await fetch(`/api/categories?id=${category.id}`, { method: 'DELETE' }); if (!r.ok) throw new Error(); if (account === currentAccount.current) setCats(cs => cs.map(c => c.id === category.id ? { ...c, is_active: false } : c)); }
     catch { if (account === currentAccount.current) setError(t('saveFailed')); }
   }
   const parents = cats.filter(c => c.is_active && !c.parent_id && c.type === form.type && c.code !== 'salary');
-  return <div className="min-w-0 max-w-4xl">
+  return <PageShell>
     <PageHeader
       title={t('categories')}
+      subtitle={!loading && !error ? <StatChip icon={<Icon name="categories" size={14} />}>{t('categoryCount', { count: cats.length })}</StatChip> : undefined}
       actions={owner && (
         <Key variant="ink" onClick={() => open()} disabled={!accountId || loading || !!error} aria-label={t('addCategory')} className="max-md:px-0 md:px-5">
           <Icon name="plus" strokeWidth={2.2} />
@@ -138,8 +143,12 @@ export default function CategoriesPage() {
         </Key>
       )}
     />
-    <CategoryList cats={cats} budgets={budgets} summary={summary} owner={owner} locale={locale} loading={loading} error={error} onRetry={() => setTick(n => n + 1)} onEdit={open} onRemove={remove} />
-    <p className="mt-4 text-xs text-muted">{t('legacyBudgetNote')}</p>
+    <CategoryList cats={cats} budgets={budgets} summary={summary} owner={owner} locale={locale} loading={loading} error={error} onRetry={() => setTick(n => n + 1)} onEdit={open} onRemove={setRemoving} onAdd={type => { open(); setForm(f => ({ ...f, type })); }} />
+    <p className="inset mt-4 px-4 py-3 text-xs text-muted md:mt-5 md:px-6.5">{t('legacyBudgetNote')}</p>
+    <ConfirmSheet
+      open={!!removing && owner} title={t('deactivateTitle')} message={t('confirmDelete')} name={removing ? categoryLabel(removing, locale) : undefined}
+      confirmLabel={t('delete')} cancelLabel={t('cancel')} onConfirm={() => removing && remove(removing)} onCancel={() => setRemoving(null)}
+    />
     {/* Dismissal (Escape, backdrop) is ignored while saving, like the Cancel key. */}
     <Sheet open={opened && owner} onOpenChange={o => { if (!o && !saving) close(); }} title={t(editing ? 'edit' : 'addCategory')}>
       <CategoryForm
@@ -148,5 +157,5 @@ export default function CategoriesPage() {
         onSource={l => { cancelSuggestion(); setSource(l); }} onChange={change} onSuggest={suggest} onSubmit={save} onCancel={close}
       />
     </Sheet>
-  </div>;
+  </PageShell>;
 }

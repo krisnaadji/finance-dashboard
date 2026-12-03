@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { foldedCookie } from '@/lib/sidebar-state';
 import { NavItems } from './NavItems';
 import { SalaryCycleCard } from './SalaryCycleCard';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 /** Escape closes the drawer, except inside an open list (account switcher, any Select): that closes only the list. */
 export function closesDrawer(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
@@ -95,24 +96,25 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
         <nav className="mt-3.5 flex flex-col gap-0.75 md:mt-2 md:gap-0.5">
           <NavItems variant="sidebar" folded={folded} />
         </nav>
-        <div className="mt-auto flex flex-col gap-2 pt-2 md:gap-1.5">
+        <div className="mt-auto flex flex-col gap-2 pt-2 md:gap-1.5 md:pb-1">
           <SalaryCycleCard />
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-0.5 md:gap-px">
           <button
             type="button"
             aria-label={folded ? t('unfold') : t('fold')}
             aria-pressed={folded}
-            className={cn('nav-item hidden w-full md:flex', folded && 'md:justify-center')}
+            className={cn('nav-item hidden w-full md:flex md:min-h-7', folded && 'md:justify-center')}
             onClick={toggleFold}
           >
             <Icon name={folded ? 'unfold' : 'fold'} size={18} />
             <span className="fold-hide">{folded ? t('unfold') : t('fold')}</span>
           </button>
-          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted md:min-h-9 md:gap-2.5 md:pl-2.5 md:text-sm">
-            <Icon name="globe" size={18} />
+          <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted md:min-h-7 md:gap-2 md:pl-2.5 md:text-xs">
+            <Icon name="globe" size={18} className="shrink-0 md:hidden" />
             <span className="min-w-0 flex-1 truncate">{l('label')}</span>
-            <div className="w-25 shrink-0"><LanguageSwitcher /></div>
+            <div className="w-25 shrink-0 md:w-auto"><LanguageSwitcher /></div>
           </div>
+          <ThemeSwitcher />
           <SignOutButton folded={folded} />
           </div>
         </div>

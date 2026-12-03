@@ -13,7 +13,9 @@
     "primary": "Main navigation",
     "cycleTitle": "Salary cycle",
     "cycleDay": "Day {day} / {total}",
-    "cycleNext": "Next salary around {date}"
+    "cycleNext": "Next salary around {date}",
+    "cycleEmpty": "No cycle yet",
+    "cycleError": "Can't load right now"
   },
   "summary": {
     "title": "Dashboard",
@@ -45,7 +47,10 @@
     "searchButton": "Search",
     "go": "Go",
     "clearFilters": "Clear filters",
-    "emptyFiltered": "No transactions match these filters",
+    "emptyFiltered": "No matches for these filters",
+    "emptyFilteredHint": "Try a wider period or remove a filter.",
+    "emptyHint": "Add one here, or send it to the bot on WhatsApp.",
+    "rowsPerPage": "Rows per page",
     "recordedBy": "by {name}",
     "editedBy": "edited by {name}",
     "pageOf": "of {total}",
@@ -56,7 +61,12 @@
     "deleteConfirmTitle": "Delete transaction",
     "dayTotal": "Day total",
     "editingRow": "Editing · {description} · {date}",
-    "list": "Transactions list"
+    "list": "Transactions list",
+    "summaryLabel": "Selected period and totals",
+    "netResult": "Net result",
+    "removeFilter": "Remove filter: {label}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "addTransaction": {
     "title": "Add Transaction",
@@ -90,7 +100,12 @@
     "codeInstruction": "Send this in WhatsApp:",
     "codeExpiry": "Code valid for 15 minutes",
     "createFailed": "Could not create the account. Try again.",
-    "empty": "No accounts yet. Create one above to get started.",
+    "empty": "No accounts yet",
+    "emptyHint": "Create one to start tracking, then link WhatsApp so the bot can record for you.",
+    "listTitle": "Your accounts",
+    "accountCount": "{count, plural, one {# account} other {# accounts}}",
+    "namePlaceholder": "e.g. Household",
+    "deleteTitle": "Delete account",
     "loadFailed": "Could not load your accounts. Try again.",
     "loading": "Loading accounts...",
     "edit": "Edit",
@@ -149,6 +164,8 @@
     "filtersReset": "An unavailable category filter was cleared. Review the current selection.",
     "expenseByCategory": "Expenses by category", "chartScope": "All expenses in the selected reporting period. Select a category for its breakdown.",
     "emptyExpenses": "No expenses in this period.", "emptyCategories": "No categories yet. An account owner can add one.",
+    "nothingYet": "Nothing here yet", "deactivateTitle": "Deactivate category",
+    "categoryCount": "{count, plural, one {# category} other {# categories}}",
     "edit": "Edit", "delete": "Deactivate", "confirmDelete": "Deactivate this category? Historical transactions keep their category.",
     "save": "Save", "saving": "Saving...", "cancel": "Cancel", "retry": "Retry", "back": "Back",
     "loading": "Loading financial data...", "loadFailed": "Could not load financial data. Try again.",
@@ -163,6 +180,18 @@
     "savedCategoryUnavailable": "Transaction saved with its category selection unchanged. Category names are temporarily unavailable. Refresh the table to load them; do not submit the transaction again.",
     "editCategory": "Edit {name}",
     "deactivateCategory": "Deactivate {name}"
+  },
+  "datePicker": {
+    "choose": "Choose date",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "cycle": "Theme: {current}. Switch to {next}"
   },
   "language": { "label": "Language", "id": "Indonesian", "en": "English" },
   "auth": { "signIn": "Sign in with Google", "signOut": "Sign out" },
@@ -200,7 +229,6 @@
     "latestSalary": "Latest Salary",
     "month": "Month",
     "year": "Year",
-    "range": "{from} to {to}",
     "salaryBadge": "Salary cycle: {month} {year}",
     "salaryMissing": "No regular salary transaction found for this salary period. Record salary first.",
     "invalidPeriod": "Adjust the selected period.",
@@ -215,7 +243,8 @@
     "earned": "Earned",
     "spent": "Spent",
     "dayOf": "Day {day} of {total}",
-    "dayOnly": "Day {day}, through today",
+    "dayChip": "Day {day}",
+    "throughToday": "through today",
     "monthly": "Income vs expense by month",
     "noMonthly": "No income or expense in this period.",
     "monthValues": "{month}: income {income}, expense {expense}",

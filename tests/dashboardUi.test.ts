@@ -88,7 +88,9 @@ describe('dashboard sections', () => {
 
   it('open-ended period (ends today) shows day text but never a filled track', () => {
     const html = render(h(CyclePanel, { summary, from: '2026-11-01', to: '2026-11-03', today: '2026-11-03' }));
-    expect(html).toContain('Day 3, through today');
+    expect(html).toContain('Day 3');
+    expect(html).toContain('through today');
+    expect(html).not.toContain('Nov 1, 2026 to'); // the range is the header key's job, shown once
     expect(html).not.toContain('data-track');
   });
 

@@ -8,6 +8,7 @@ import { formatIDR, today } from '@/lib/utils';
 import { Sheet } from '@/ui/Sheet';
 import { Key } from '@/ui/Key';
 import { Input } from '@/ui/Field';
+import { DatePicker } from '@/ui/DatePicker';
 import { AmountInput, FormField } from '@/ui/FormField';
 import { Segmented } from '@/ui/Segmented';
 
@@ -198,7 +199,7 @@ export function AddTransactionModal({ accountId, open, onClose, onCreated }: Pro
           {catalogError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
           <div className="grid grid-cols-2 gap-2.5">
             <FormField label={t('date')} htmlFor={`${titleId}-date`}>
-              <Input type="date" id={`${titleId}-date`} value={date} onChange={(e) => setDate(e.target.value)} required className="h-12.5 appearance-none rounded-well text-[0.9375rem]" />
+              <DatePicker id={`${titleId}-date`} value={date} onChange={setDate} className="h-12.5 rounded-well text-[0.9375rem]" />
             </FormField>
             <CategorySelector categories={cats} type={type} value={categoryId || null} onChange={id => setCategoryId(id ?? '')} locale={locale} disabled={saving || catalogLoading || catalogError} className="min-h-12.5 rounded-well" />
           </div>

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, usePeriodValue } from '@/components/PeriodControl';
+import { DateChip, RangeChip } from '@/components/DateChips';
 import { CyclePanel } from '@/components/dashboard/CyclePanel';
 import { MonthlyChart } from '@/components/dashboard/MonthlyChart';
 import { CategoryBreakdown } from '@/components/dashboard/CategoryBreakdown';
@@ -17,12 +18,13 @@ import type { Category, CategoryLocale } from '@/lib/categories';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 
 interface Budget { id: string; category_id: string; amount: string }
 export default function DashboardPage() {
   const accountId = useAccountId(); const locale = useLocale() as CategoryLocale;
-  const t = useTranslations('hierarchy'); const s = useTranslations('summary'); const d = useTranslations('dashboard');
-  const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date(), true));
+  const t = useTranslations('hierarchy'); const s = useTranslations('summary'); const d = useTranslations('dashboard'); const pr = useTranslations('period');
+  const [period, setPeriod] = usePeriodValue();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [monthlySummary, setMonthlySummary] = useState<Summary | null>(null);
   const [budgets, setBudgets] = useState<Budget[]>([]); const [categories, setCategories] = useState<Category[]>([]);
@@ -64,7 +66,7 @@ export default function DashboardPage() {
     } catch { if (!controller.signal.aborted && currentScope.current === requested) setTrendError(t('loadFailed')); }
     finally { if (!controller.signal.aborted && currentScope.current === requested) setLoadingTrend(false); }
   }
-  const now = new Date().toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const periodNames = { this_month: pr('thisMonth'), salary_cycle: pr('salaryCycle'), custom: pr('custom') };
   // Presentation only: a fetch is due or running whenever the period is ready and nothing has arrived yet.
   const pending = loading || (periodReady && !summary && !error);
   const state = { loading: pending, error, onRetry: () => setTick(n => n + 1) };
@@ -75,10 +77,14 @@ export default function DashboardPage() {
     return <p role="status" className="py-20 text-center text-sm text-muted">{t('loading')}</p>;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageShell>
       <PageHeader
         title={s('title')}
-        subtitle={now}
+        subtitle={<>
+          <DateChip date={today()} />
+          {/* Phone: the header key is icon-only, so the range shows here instead (once per breakpoint). */}
+          {periodReady && <RangeChip from={period.from} to={period.to} label={periodNames[period.mode]} className="md:hidden" />}
+        </>}
         actions={<>
           <PeriodKey value={period} open={periodOpen} onToggle={() => setPeriodOpen(o => !o)} controls="dash-period" compact />
           <Key variant="ink" aria-label={t('addTransaction')} className="max-md:px-0 md:px-5" onClick={() => setAddOpen(true)}>
@@ -125,6 +131,6 @@ export default function DashboardPage() {
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

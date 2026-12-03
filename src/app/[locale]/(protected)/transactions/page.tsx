@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useAccountId, useAccountRole, useAccountType } from '@/components/AccountSwitcher';
 import { TransactionTable, TransactionSkeleton } from '@/components/TransactionTable';
 import { AddTransactionModal } from '@/components/AddTransactionModal';
-import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
+import { PeriodControl, PeriodKey, usePeriodValue } from '@/components/PeriodControl';
 import { Panel } from '@/ui/Panel';
 import { Key } from '@/ui/Key';
 import { Input } from '@/ui/Field';
@@ -12,24 +12,27 @@ import { Select } from '@/ui/Select';
 import { Segmented } from '@/ui/Segmented';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 import { useIsNarrow } from '@/lib/use-is-narrow';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
 import { parseTransactionFilters } from '@/lib/transaction-filters';
-import { formatIDR } from '@/lib/utils';
+import { TransactionSummary } from '@/components/TransactionSummary';
+import { CountChip } from '@/components/DateChips';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, 99999];
 function initialQuery() { return typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search); }
 
 export default function TransactionsPage() {
-  const t = useTranslations('transactions'); const h = useTranslations('hierarchy');
+  const t = useTranslations('transactions'); const h = useTranslations('hierarchy'); const p = useTranslations('period');
   const locale = useLocale() as CategoryLocale;
   const accountId = useAccountId(); const owner = useAccountRole() === 'owner'; const group = useAccountType() === 'group';
-  const [period, setPeriod] = useState<PeriodValue>(() => createInitialPeriodValue(new Date(), true));
-  const [type, setType] = useState(() => { const value = initialQuery().get('type'); return value === 'income' || value === 'expense' ? value : ''; });
+  const [period, setPeriod] = usePeriodValue();
+  // URL-restored filters apply after mount (see usePeriodValue): the first render must match the server HTML.
+  const [type, setType] = useState('');
   const [categoryId, setCategoryId] = useState(''); const [detail, setDetail] = useState('');
-  const [search, setSearch] = useState(() => initialQuery().get('search') ?? '');
-  const [draftSearch, setDraftSearch] = useState(search);
+  const [search, setSearch] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
   const [categories, setCategories] = useState<Category[]>([]); const [categoryAccount, setCategoryAccount] = useState('');
   const [rows, setRows] = useState<TransactionRow[]>([]); const [summary, setSummary] = useState<Pick<Summary, 'income' | 'expense' | 'net'> | null>(null);
   const [total, setTotal] = useState(0); const [page, setPage] = useState(1); const [size, setSize] = useState(20);
@@ -42,11 +45,15 @@ export default function TransactionsPage() {
   const catalogScope = useRef('');
   const catalogRequest = useRef('');
   catalogRequest.current = `${accountId}|${catalogTick}`;
-  const [jumpInput, setJumpInput] = useState('');
   const [exporting, setExporting] = useState(false); const [exportError, setExportError] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
   const restored = useRef(false); const currentKey = useRef('');
   const restoredQuery = useRef(initialQuery());
+  useEffect(() => {
+    const q = restoredQuery.current; const value = q.get('type'); const text = q.get('search') ?? '';
+    if (value === 'income' || value === 'expense') setType(value);
+    if (text) { setSearch(text); setDraftSearch(text); }
+  }, []);
   const periodReady = period.valid && (period.mode !== 'salary_cycle' || period.resolvedAccountId === accountId);
   useEffect(() => {
     const switchingAccount = catalogScope.current !== accountId;
@@ -120,18 +127,18 @@ export default function TransactionsPage() {
   const filteredCategories = categories.filter(c => !c.parent_id && (!type || c.type === type));
   const hasActiveFilters = !!(type || categoryId || search);
   const showPagination = size !== 99999 && totalPages > 1;
-  function handleJump() { const n = Number(jumpInput); if (Number.isInteger(n) && n >= 1 && n <= totalPages) setPage(n); setJumpInput(''); }
   function clearFilters() { setType(''); setCategoryId(''); setDetail(''); setSearch(''); setDraftSearch(''); }
   const narrow = useIsNarrow();
+  const periodNames = { this_month: p('thisMonth'), salary_cycle: p('salaryCycle'), custom: p('custom') };
   const typeOptions = [{ value: '', label: h('allTypes') }, { value: 'expense', label: t('expense') }, { value: 'income', label: t('income') }];
   const detailOptions = parent && !parent.parent_id ? categories.filter(c => c.parent_id === parent.id) : [];
   const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
   const busy = !error && !catalogError && (loading || catalogLoading);
   return (
-    <div className="min-w-0">
+    <PageShell>
       <PageHeader
         title={t('title')}
-        subtitle={showList ? h('transactionCount', { count: total }) : undefined}
+        subtitle={showList ? <CountChip>{h('transactionCount', { count: total })}</CountChip> : undefined}
         actions={<>
           <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting} aria-label={t('exportCsv')} className="max-md:px-0">
             <Icon name="download" />
@@ -206,15 +213,18 @@ export default function TransactionsPage() {
       {savedNotice && <p role="status" className="mb-3 text-xs text-accent-text">{savedNotice}</p>}
       {catalogError && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
       {error && <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-sm text-accent-text">{error} <Key onClick={() => setTick(n => n + 1)}>{h('retry')}</Key></div>}
-      {summary && <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular-nums"><span>{t('income')}: {formatIDR(summary.income)}</span><span>{t('expense')}: {formatIDR(summary.expense)}</span><span>{h('net')}: {formatIDR(summary.net)}</span></div>}
-      {/* Active filters */}
-      {hasActiveFilters && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {type && <Key className="px-3 text-xs" onClick={() => { setType(''); setCategoryId(''); }}>{type === 'income' ? t('income') : t('expense')} ×</Key>}
-          {categoryId && <Key className="px-3 text-xs" onClick={() => { setCategoryId(''); setDetail(''); }}>{parent ? categoryPath(parent, categories, locale) : ''} ×</Key>}
-          {search && <Key className="px-3 text-xs" onClick={() => { setSearch(''); setDraftSearch(''); }}>&ldquo;{search}&rdquo; ×</Key>}
-        </div>
-      )}
+      {/* Selected range, totals and the removable active filters: one chip group. */}
+      <TransactionSummary
+        summary={summary}
+        from={periodReady ? period.from : ''}
+        to={periodReady ? period.to : ''}
+        presetLabel={periodNames[period.mode]}
+        filters={[
+          ...(type ? [{ key: 'type', label: type === 'income' ? t('income') : t('expense'), onRemove: () => { setType(''); setCategoryId(''); } }] : []),
+          ...(categoryId && parent ? [{ key: 'category', label: categoryPath(parent, categories, locale), onRemove: () => { setCategoryId(''); setDetail(''); } }] : []),
+          ...(search ? [{ key: 'search', label: `“${search}”`, onRemove: () => { setSearch(''); setDraftSearch(''); } }] : []),
+        ]}
+      />
 
       {/* One frame for loading and loaded, so the page-size select keeps focus across a reload. */}
       {(busy || showList) && (
@@ -230,47 +240,29 @@ export default function TransactionsPage() {
               filtered={hasActiveFilters}
               partialEdges={total > rows.length}
               onClearFilters={clearFilters}
+              onAdd={() => setAddOpen(true)}
             />
           ) : <TransactionSkeleton />}
-          {/* Result count + page size */}
-          <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5 text-xs text-muted">
-            <span className="tabular-nums">{showList && h('transactionCount', { count: total })}</span>
-            <div className="flex items-center gap-1.5">
-              <span aria-hidden>{h('show')}</span>
+          {/* Pagination bar: count chip, prev / page / next (more than one page), rows per page. */}
+          <footer className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-soft pt-2.5">
+            <div className="min-w-0">{showList && <CountChip>{h('transactionCount', { count: total })}</CountChip>}</div>
+            {showPagination && (
+              <nav aria-label={h('page')} className="flex items-center gap-1.5 max-md:order-last max-md:w-full max-md:justify-between">
+                <Key onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} aria-label={h('previous')} className="px-0 md:min-h-9 md:min-w-9"><Icon name="chevronLeft" /></Key>
+                <span aria-live="polite" className="px-1.5 text-xs whitespace-nowrap text-muted tabular-nums">{h('page')} <span className="font-semibold text-text">{page}</span> {t('pageOf', { total: totalPages })}</span>
+                <Key onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} aria-label={h('next')} className="px-0 md:min-h-9 md:min-w-9"><Icon name="chevronRight" /></Key>
+              </nav>
+            )}
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span id="tx-rows-label">{t('rowsPerPage')}</span>
               <span className="w-24">
-                <Select aria-label={h('show')} value={String(size)} onValueChange={(v) => setSize(Number(v))} className="px-3 text-xs"
+                <Select aria-label={t('rowsPerPage')} value={String(size)} onValueChange={(v) => setSize(Number(v))} className="px-3 text-xs md:min-h-9"
                   options={PAGE_SIZE_OPTIONS.map((s) => ({ value: String(s), label: s === 99999 ? t('allSizes') : String(s) }))} />
               </span>
             </div>
-          </div>
+          </footer>
         </Panel>
       )}
-
-      {/* Pagination */}
-      {showPagination && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Key onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>← {h('previous')}</Key>
-          <div className="flex items-center gap-2 text-xs text-muted">
-            <span>{h('page')}</span>
-            <span className="w-16">
-            <Input
-              type="number"
-              aria-label={h('page')}
-              min={1}
-              max={totalPages}
-              value={jumpInput}
-              placeholder={String(page)}
-              onChange={(e) => setJumpInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleJump()}
-              className="text-center tabular-nums [appearance:textfield]"
-            />
-            </span>
-            <span className="whitespace-nowrap">{t('pageOf', { total: totalPages })}</span>
-            <Key onClick={handleJump} className="px-3 text-xs">{t('go')}</Key>
-          </div>
-          <Key onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>{h('next')} →</Key>
-        </div>
-      )}
-    </div>
+    </PageShell>
   );
 }

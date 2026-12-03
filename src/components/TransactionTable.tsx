@@ -4,12 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { TransactionEditor, type EditForm } from '@/components/TransactionEditor';
 import { Amount } from '@/components/dashboard/Section';
 import { categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
-import { formatIDR, formatDate } from '@/lib/utils';
+import { formatIDR, formatDate, friendlyDay } from '@/lib/utils';
 import { groupByDate } from '@/lib/group-by-date';
 import { cents } from '@/lib/money';
 import { categoryTone as tone } from '@/lib/category-tone';
 import { useAccountId } from '@/components/AccountSwitcher';
 import { Chip } from '@/ui/Chip';
+import { EmptyState } from '@/ui/EmptyState';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
@@ -41,6 +42,8 @@ interface Props {
   /** Filters are active: the empty state offers a way out. */
   filtered?: boolean;
   onClearFilters?: () => void;
+  /** Primary action of the unfiltered empty state. */
+  onAdd?: () => void;
   /** More rows exist than are shown: the first and last day may be cut, so their totals are not shown. */
   partialEdges?: boolean;
 }
@@ -102,7 +105,18 @@ function DayTotal({ total, label }: { total: string; label: string }) {
   );
 }
 
-export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, partialEdges }: Props) {
+/** "Today · Thu, Dec 3" / "Yesterday · Wed, Dec 2" / "Tue, Nov 3": weekday, day and month, locale aware. */
+function DayHeading({ date, locale, today, yesterday }: { date: string; locale: string; today: string; yesterday: string }) {
+  const { text, relative } = friendlyDay(date, locale);
+  return (
+    <h3 className="flex min-w-0 items-baseline gap-1.5 truncate text-[0.8125rem] font-semibold text-muted">
+      {relative && <span className="text-text">{relative === 'today' ? today : yesterday}<span aria-hidden className="ml-1.5 font-normal text-muted">·</span></span>}
+      <span className="truncate">{text}</span>
+    </h3>
+  );
+}
+
+export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, onAdd, partialEdges }: Props) {
   const t = useTranslations('transactions');
   const h = useTranslations('hierarchy');
   const locale = useLocale() as CategoryLocale;
@@ -191,11 +205,18 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
   }
 
   if (!transactions.length)
-    return (
-      <div className="flex flex-col items-center gap-3 py-12 text-center">
-        <p className="text-sm text-muted">{filtered ? t('emptyFiltered') : t('empty')}</p>
-        {filtered && onClearFilters && <Key onClick={onClearFilters}>{t('clearFilters')}</Key>}
-      </div>
+    return filtered ? (
+      <EmptyState
+        variant="filtered" icon="search" title={t('emptyFiltered')} hint={t('emptyFilteredHint')}
+        action={onClearFilters && <Key onClick={onClearFilters}>{t('clearFilters')}</Key>}
+        className="my-3"
+      />
+    ) : (
+      <EmptyState
+        icon="transactions" title={t('empty')} hint={t('emptyHint')}
+        action={onAdd && <Key variant="ink" onClick={onAdd}><Icon name="plus" strokeWidth={2.2} />{h('addTransaction')}</Key>}
+        className="my-3"
+      />
     );
 
   const label = (txn: Transaction) => rowLabelOf(txn, locale, txn.id);
@@ -221,7 +242,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
       {groups.map((group, gi) => (
         <section key={`${group.date}-${gi}`} aria-label={formatDate(group.date, locale)}>
           <header className="flex items-center justify-between gap-3 pt-3.5 pb-1.5 md:pt-4 md:pb-2">
-            <h3 className="min-w-0 truncate text-xs font-semibold text-muted">{formatDate(group.date, locale)}</h3>
+            <DayHeading date={group.date} locale={locale} today={t('today')} yesterday={t('yesterday')} />
             {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && (
               <DayTotal total={group.total} label={t('dayTotal')} />
             )}

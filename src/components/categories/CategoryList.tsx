@@ -9,8 +9,12 @@ import { BudgetBadge, budgetBarColor } from '@/components/BudgetBadge';
 import type { Summary } from '@/lib/reporting-contract';
 import { formatIDR } from '@/lib/utils';
 import { Chip } from '@/ui/Chip';
+import { EmptyState } from '@/ui/EmptyState';
+import { Icon } from '@/ui/Icon';
+import { Arrow, Section } from '@/components/dashboard/Section';
+import { PageGrid } from '@/ui/PageShell';
+import { cn } from '@/lib/cn';
 import { Key } from '@/ui/Key';
-import { Panel } from '@/ui/Panel';
 import { Skeleton } from '@/ui/Skeleton';
 
 
@@ -25,6 +29,8 @@ interface Props {
   onRetry: () => void;
   onEdit: (c: Category) => void;
   onRemove: (c: Category) => void;
+  /** Empty-state action: add a category of this type. */
+  onAdd?: (type: 'income' | 'expense') => void;
 }
 
 function RowsSkeleton() {
@@ -74,51 +80,87 @@ function BudgetMeter({ category, budget, summary, cats, locale }: { category: Ca
   );
 }
 
-export function CategoryList({ cats, budgets, summary, owner, locale, loading, error, onRetry, onEdit, onRemove }: Props) {
+function Tag({ children }: { children: string }) {
+  return <span className="shrink-0 rounded-full bg-well px-2 py-0.5 text-[0.6875rem] font-medium text-muted">{children}</span>;
+}
+
+export function CategoryList({ cats, budgets, summary, owner, locale, loading, error, onRetry, onEdit, onRemove, onAdd }: Props) {
   const t = useTranslations('hierarchy');
+
+  /** One row, same density as a transaction row: chip + tags left, ghost icon actions right; the budget meter spans underneath. */
+  const row = (c: Category) => {
+    const budget = !c.parent_id && c.type === 'expense' ? budgets.find(b => b.category_id === c.id) : null;
+    const label = categoryLabel(c, locale);
+    const editable = owner && (c.is_custom || (!c.parent_id && c.type === 'expense'));
+    const removable = owner && c.is_custom && c.is_active;
+    return (
+      <>
+        <div className="flex min-h-11 items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 max-w-full flex-1 items-center gap-2" title={categoryPath(c, cats, locale)}>
+            <Chip tone={categoryTone(c.id)} className="min-w-0 max-w-full"><span className="truncate">{label}</span></Chip>
+            {!c.is_active && <Tag>{t('inactive')}</Tag>}
+            <Tag>{c.is_custom ? t('custom') : t('default')}</Tag>
+          </div>
+          {(editable || removable) && (
+            <div className="-mr-2 flex shrink-0">
+              {editable && <Key variant="ghost" className="px-0" aria-label={t('editCategory', { name: label })} onClick={() => onEdit(c)}><Icon name="edit" /></Key>}
+              {removable && <Key variant="ghost" className="px-0" aria-label={t('deactivateCategory', { name: label })} onClick={() => onRemove(c)}><Icon name="trash" /></Key>}
+            </div>
+          )}
+        </div>
+        {budget && <BudgetMeter category={c} budget={budget} summary={summary} cats={cats} locale={locale} />}
+      </>
+    );
+  };
+
   return (
     <>
       {loading && <p role="status" className="sr-only">{t('loading')}</p>}
-      {error && <Panel className="mb-4"><ErrorState message={error} onRetry={onRetry} /></Panel>}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {(['income', 'expense'] as const).map(type => (
-          <Panel key={type} aria-labelledby={`cat-${type}-title`} aria-busy={loading || undefined} className="min-w-0">
-            <h2 id={`cat-${type}-title`} className="mb-2 flex min-h-11 items-center text-sm font-medium text-muted">{t(type)}</h2>
-            {loading ? <RowsSkeleton /> : (
-              <>
-                {!error && !cats.some(c => c.type === type) && <p className="py-4 text-sm text-muted">{t('emptyCategories')}</p>}
-                <ul>
-                  {cats.filter(c => c.type === type && !c.parent_id).flatMap(root => [root, ...cats.filter(c => c.parent_id === root.id)]).map(c => {
-                    const budget = !c.parent_id && c.type === 'expense' ? budgets.find(b => b.category_id === c.id) : null;
-                    const label = categoryLabel(c, locale);
-                    const editable = owner && (c.is_custom || (!c.parent_id && c.type === 'expense'));
-                    const removable = owner && c.is_custom && c.is_active;
-                    return (
-                      <li key={c.id} className={`border-b border-line-soft py-2 last:border-b-0 ${c.parent_id ? 'ml-4' : ''}`}>
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                          <div className="flex min-w-0 max-w-full items-center gap-2" title={categoryPath(c, cats, locale)}>
-                            {c.parent_id && <span aria-hidden="true" className="shrink-0 text-muted">↳</span>}
-                            <Chip tone={categoryTone(c.id)} className="min-w-0 max-w-full"><span className="truncate">{label}</span></Chip>
-                            {!c.is_active && <span className="shrink-0 text-xs text-muted">({t('inactive')})</span>}
-                            <span className="shrink-0 text-xs text-muted">{c.is_custom ? t('custom') : t('default')}</span>
-                          </div>
-                          {(editable || removable) && (
-                            <div className="flex shrink-0 gap-2">
-                              {editable && <Key aria-label={t('editCategory', { name: label })} onClick={() => onEdit(c)}>{t('edit')}</Key>}
-                              {removable && <Key variant="danger" aria-label={t('deactivateCategory', { name: label })} onClick={() => onRemove(c)}>{t('delete')}</Key>}
-                            </div>
+      {error && <div className="panel mb-4 p-5 md:mb-5 md:px-6.5 md:py-6"><ErrorState message={error} onRetry={onRetry} /></div>}
+      <PageGrid className="items-stretch md:grid-cols-2">
+        {(['income', 'expense'] as const).map(type => {
+          const ofType = cats.filter(c => c.type === type);
+          const roots = ofType.filter(c => !c.parent_id);
+          return (
+            <Section
+              key={type} id={`cat-${type}`} loading={loading} skeleton={<RowsSkeleton />}
+              title={
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden className={cn('grid size-6 place-items-center rounded-full border border-line', type === 'income' ? 'text-income' : 'text-expense')}><Arrow dir={type === 'income' ? 'up' : 'down'} /></span>
+                  <span className="truncate">{t(type)}</span>
+                </span>
+              }
+              action={!loading && !error ? <span data-count className="chip rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums">{ofType.length}</span> : undefined}
+            >
+              {() => (
+                <>
+                  {!error && !ofType.length && (
+                    <EmptyState
+                      icon="categories" title={t('nothingYet')} hint={t('emptyCategories')}
+                      action={owner && onAdd ? <Key onClick={() => onAdd(type)}><Icon name="plus" strokeWidth={2.2} />{t('addCategory')}</Key> : undefined}
+                    />
+                  )}
+                  <ul className="divide-y divide-line-soft border-t border-line-soft">
+                    {roots.map(root => {
+                      const children = cats.filter(c => c.parent_id === root.id);
+                      return (
+                        <li key={root.id} className="py-2.5">
+                          {row(root)}
+                          {children.length > 0 && (
+                            <ul data-children className="mt-1 ml-2.5 border-s-2 border-line-soft ps-3">
+                              {children.map(child => <li key={child.id} className="py-1">{row(child)}</li>)}
+                            </ul>
                           )}
-                        </div>
-                        {budget && <BudgetMeter category={c} budget={budget} summary={summary} cats={cats} locale={locale} />}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )}
-          </Panel>
-        ))}
-      </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </Section>
+          );
+        })}
+      </PageGrid>
     </>
   );
 }
