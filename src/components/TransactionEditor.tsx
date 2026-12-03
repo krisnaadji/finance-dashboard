@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { CategorySelector } from '@/components/CategorySelector';
 import type { Category, CategoryLocale, CategoryType } from '@/lib/categories';
 import { Input } from '@/ui/Field';
+import { DatePicker } from '@/ui/DatePicker';
 import { AmountInput, FormField } from '@/ui/FormField';
 import { Icon } from '@/ui/Icon';
 import { Key } from '@/ui/Key';
@@ -51,7 +52,7 @@ export function TransactionEditor({ layout, form, onChange, categories, original
         {heading && <p className="mb-3 truncate text-[0.8125rem] font-semibold text-accent-text">{t('editingRow', { description: heading, date: meta ?? '' })}</p>}
         <div className="grid grid-cols-2 items-end gap-2.5 lg:grid-cols-[8.75rem_9.5rem_8.25rem_minmax(0,1fr)_auto]">
           <FormField label={t('date')} htmlFor={`${id}-date`}>
-            <Input id={`${id}-date`} type="date" value={form.date} onChange={e => set({ date: e.target.value })} className="field-raised appearance-none" />
+            <DatePicker id={`${id}-date`} value={form.date} onChange={date => set({ date })} />
           </FormField>
           <FormField label={t('amount')} htmlFor={`${id}-amount`}>
             <Input id={`${id}-amount`} inputMode="decimal" value={form.amount} onChange={e => set({ amount: e.target.value })} className="field-raised tabular-nums" />
@@ -82,7 +83,7 @@ export function TransactionEditor({ layout, form, onChange, categories, original
         </FormField>
         <div className="grid grid-cols-2 gap-2.5">
           <FormField label={t('date')} htmlFor={`${id}-date`}>
-            <Input id={`${id}-date`} type="date" value={form.date} onChange={e => set({ date: e.target.value })} className="h-12.5 appearance-none rounded-well text-[0.9375rem]" />
+            <DatePicker id={`${id}-date`} value={form.date} onChange={date => set({ date })} className="h-12.5 rounded-well text-[0.9375rem]" />
           </FormField>
           <CategorySelector categories={categories} type={form.type as CategoryType} value={form.category_id || null} onChange={value => set({ category_id: value ?? '' })} locale={locale} historicalValue={original?.categories} disabled={selectorDisabled} className="min-h-12.5 rounded-well" />
         </div>

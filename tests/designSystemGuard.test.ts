@@ -39,6 +39,18 @@ describe('design system raw-value guard', () => {
   });
 });
 
+describe('no native date input', () => {
+  // Every date field is src/ui/DatePicker.
+  for (const f of SRC_FILES) {
+    it(`${f} has no type=date input`, () => {
+      expect(readFileSync(f, 'utf8')).not.toMatch(/type\s*[=:]\s*\{?\s*['"]date['"]/);
+    });
+  }
+  it('detects a native date input (negative self-test)', () => {
+    for (const bad of ['<input type="date" />', "<Input type='date'", "{ type: 'date' }"]) expect(/type\s*[=:]\s*\{?\s*['"]date['"]/.test(bad), bad).toBe(true);
+  });
+});
+
 describe('css files use token variables only', () => {
   for (const f of ['src/app/globals.css', 'src/styles/components.css']) {
     it(`${f} has no raw colour literals`, () => {

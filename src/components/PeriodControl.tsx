@@ -5,7 +5,7 @@ import { isBusinessDate } from '@/lib/financial-validation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented } from '@/ui/Segmented';
-import { Input } from '@/ui/Field';
+import { DatePicker } from '@/ui/DatePicker';
 import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
@@ -325,20 +325,20 @@ export function PeriodControl({ accountId, value, onChange, className = '', id, 
 
         {value.mode === 'custom' && (
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-wrap">
-            <Input
-              type="date"
+            <DatePicker
               aria-label={t('from')}
               value={value.from}
-              onChange={(event) => updateCustomRange({ from: event.target.value })}
-              className="appearance-none sm:w-44"
+              max={isBusinessDate(value.to) ? value.to : undefined}
+              onChange={(from) => updateCustomRange({ from })}
+              className="sm:w-44"
             />
             <span aria-hidden className="text-xs text-muted">–</span>
-            <Input
-              type="date"
+            <DatePicker
               aria-label={t('to')}
               value={value.to}
-              onChange={(event) => updateCustomRange({ to: event.target.value })}
-              className="appearance-none sm:w-44"
+              min={isBusinessDate(value.from) ? value.from : undefined}
+              onChange={(to) => updateCustomRange({ to })}
+              className="sm:w-44"
             />
           </div>
         )}

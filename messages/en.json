@@ -171,6 +171,11 @@
     "editCategory": "Edit {name}",
     "deactivateCategory": "Deactivate {name}"
   },
+  "datePicker": {
+    "choose": "Choose date",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
   "language": { "label": "Language", "id": "Indonesian", "en": "English" },
   "auth": { "signIn": "Sign in with Google", "signOut": "Sign out" },
   "login": {

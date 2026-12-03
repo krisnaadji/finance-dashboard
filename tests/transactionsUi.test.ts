@@ -140,7 +140,7 @@ describe('transaction editor', () => {
   it('date field is full width and may shrink (min-w-0) in both layouts', () => {
     for (const layout of ['wide', 'narrow'] as const) {
       const html = editor(layout);
-      const date = html.match(/<input[^>]*type="date"[^>]*>/)?.[0] ?? '';
+      const date = html.match(/<button[^>]*id="[^"]*-date"[^>]*>/)?.[0] ?? '';
       expect(date, layout).toMatch(/class="[^"]*\bmin-w-0\b/);
       expect(date, layout).toMatch(/class="[^"]*\bw-full\b/);
     }

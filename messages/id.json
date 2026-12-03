@@ -171,6 +171,11 @@
     "editCategory": "Ubah {name}",
     "deactivateCategory": "Nonaktifkan {name}"
   },
+  "datePicker": {
+    "choose": "Pilih tanggal",
+    "prevMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya"
+  },
   "language": { "label": "Bahasa", "id": "Indonesia", "en": "English" },
   "auth": { "signIn": "Masuk dengan Google", "signOut": "Keluar" },
   "login": {

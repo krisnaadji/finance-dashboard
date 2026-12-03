@@ -198,6 +198,55 @@
   font-weight: 600;
 }
 
+/* Date picker: popover face (same as menu-popup) and the day keys. */
+.cal-popup {
+  padding: 0.75rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 4px 0 var(--edge-1), 0 5px 0 var(--edge-2);
+  outline: 0;
+}
+.cal-day {
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text);
+  background: transparent;
+}
+.cal-day[data-outside] {
+  color: var(--text-muted);
+}
+.cal-day:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.cal-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 2px var(--key-ink);
+}
+/* Selected: a filled accent key with the hard bottom edge. */
+.cal-day[aria-selected='true'] {
+  background: var(--accent-text);
+  border-color: transparent;
+  color: var(--on-key);
+  font-weight: 600;
+  box-shadow: 0 3px 0 var(--key-edge-1);
+}
+.cal-day[aria-selected='true'][aria-current='date'] {
+  box-shadow: inset 0 0 0 2px var(--on-key), 0 3px 0 var(--key-edge-1);
+}
+.cal-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .cal-day:hover:not(:disabled):not([aria-selected='true']) {
+    background: var(--well);
+  }
+}
+
 .sheet-backdrop {
   position: fixed;
   inset: 0;
