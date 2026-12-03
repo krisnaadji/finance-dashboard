@@ -102,6 +102,7 @@
     "createFailed": "Akun tidak dapat dibuat. Silakan coba lagi.",
     "empty": "Belum ada akun",
     "emptyHint": "Buat satu untuk mulai mencatat, lalu hubungkan WhatsApp agar bot bisa mencatat untukmu.",
+    "listTitle": "Akun kamu",
     "accountCount": "{count} akun",
     "namePlaceholder": "mis. Rumah Tangga",
     "deleteTitle": "Hapus akun",

@@ -3,16 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { refreshAccountSwitcher } from '@/components/AccountSwitcher';
 import { AccountList, AccountsSkeleton, type Account, type Invite, type Member } from '@/components/accounts/AccountList';
-import { ErrorState } from '@/components/PageState';
 import { Input } from '@/ui/Field';
 import { FormField } from '@/ui/FormField';
 import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
+import { PageShell, PageGrid } from '@/ui/PageShell';
+import { Section } from '@/components/dashboard/Section';
 import { StatChip } from '@/ui/Chip';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
-import { Panel } from '@/ui/Panel';
 import { PageHeader } from '@/ui/PageHeader';
 
 export default function AccountsPage() {
@@ -159,7 +159,7 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="max-w-3xl min-w-0">
+    <PageShell>
       <PageHeader
         title={t('title')}
         subtitle={!loading && !loadError ? <StatChip icon={<Icon name="accounts" size={14} />}>{t('accountCount', { count: accounts.length })}</StatChip> : undefined}
@@ -171,54 +171,56 @@ export default function AccountsPage() {
         }
       />
 
-      <Panel className="mb-4">
-        <FormField label={t('displayName')} htmlFor="display-name">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              id="display-name"
-              placeholder={t('displayNamePlaceholder')}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
+      <PageGrid className="items-start lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Section
+          id="acc-list" title={t('listTitle')} loading={loading} error={loadError ? t('loadFailed') : ''} onRetry={() => setTick((n) => n + 1)}
+          skeleton={<><p role="status" className="sr-only">{t('loading')}</p><AccountsSkeleton /></>}
+        >
+          {() => (
+            <AccountList
+              accounts={accounts}
+              members={members}
+              editingId={editingId}
+              editName={editName}
+              editType={editType}
+              onEditName={setEditName}
+              onEditType={setEditType}
+              onStartEdit={(acc) => {
+                setEditingId(acc.id);
+                setEditName(acc.name);
+                setEditType(acc.type);
+              }}
+              onSaveEdit={saveEdit}
+              onCancelEdit={() => setEditingId(null)}
+              deleting={deleting}
+              onDelete={(id) => setRemoving(accounts.find((a) => a.id === id) ?? null)}
+              inviting={inviting}
+              invite={invite}
+              onInvite={generateInvite}
+              onCreate={() => { setCreateError(''); setCreateOpen(true); }}
             />
-            <Key variant="ink" className="sm:shrink-0" onClick={saveDisplayName} disabled={savingName || !displayName.trim()}>
-              {nameSaved ? t('saved') : savingName ? t('saving') : t('save')}
-            </Key>
-          </div>
-        </FormField>
-        <p className="mt-2 text-xs text-muted">{t('displayNameHelp')}</p>
-      </Panel>
+          )}
+        </Section>
 
-      {loading ? (
-        <>
-          <p role="status" className="sr-only">{t('loading')}</p>
-          <AccountsSkeleton />
-        </>
-      ) : loadError ? (
-        <Panel><ErrorState message={t('loadFailed')} onRetry={() => setTick((n) => n + 1)} /></Panel>
-      ) : (
-        <AccountList
-          accounts={accounts}
-          members={members}
-          editingId={editingId}
-          editName={editName}
-          editType={editType}
-          onEditName={setEditName}
-          onEditType={setEditType}
-          onStartEdit={(acc) => {
-            setEditingId(acc.id);
-            setEditName(acc.name);
-            setEditType(acc.type);
-          }}
-          onSaveEdit={saveEdit}
-          onCancelEdit={() => setEditingId(null)}
-          deleting={deleting}
-          onDelete={(id) => setRemoving(accounts.find((a) => a.id === id) ?? null)}
-          inviting={inviting}
-          invite={invite}
-          onInvite={generateInvite}
-          onCreate={() => { setCreateError(''); setCreateOpen(true); }}
-        />
-      )}
+        <Section id="acc-profile" title={t('displayName')} skeleton={null}>
+          {() => (
+            <>
+              <p className="mb-3 text-sm text-muted">{t('displayNameHelp')}</p>
+              <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+                <Input
+                  aria-label={t('displayName')}
+                  placeholder={t('displayNamePlaceholder')}
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                />
+                <Key variant="ink" className="sm:shrink-0" onClick={saveDisplayName} disabled={savingName || !displayName.trim()}>
+                  {nameSaved ? t('saved') : savingName ? t('saving') : t('save')}
+                </Key>
+              </div>
+            </>
+          )}
+        </Section>
+      </PageGrid>
 
       {/* Create: a Sheet, not an always-open panel. Dismissal is ignored while the request runs. */}
       <Sheet open={createOpen} onOpenChange={(o) => { if (!o && !creating) setCreateOpen(false); }} title={t('create')}>
@@ -258,6 +260,6 @@ export default function AccountsPage() {
         confirmLabel={t('delete')} cancelLabel={t('cancel')}
         onConfirm={() => { const id = removing?.id; setRemoving(null); if (id) deleteAccount(id); }} onCancel={() => setRemoving(null)}
       />
-    </div>
+    </PageShell>
   );
 }

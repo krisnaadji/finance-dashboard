@@ -163,11 +163,12 @@ describe('categories', () => {
     expect(html).toMatch(/class="[^"]*\btruncate\b[^"]*">y{200}</);
   });
 
-  it('owner sees edit and deactivate keys; deactivate is a danger key with a name', () => {
+  it('owner sees named edit and deactivate keys, as ghost icon keys like a transaction row (no loud filled key)', () => {
     const html = categories();
     expect(html).toContain('aria-label="Edit Pets"');
     expect(html).toContain('aria-label="Deactivate Pets"');
-    expect(html).toContain('key-danger');
+    expect(html).toContain('key-ghost');
+    expect(html).not.toContain('key-danger');
   });
 
   it('member sees the lists with no edit or deactivate controls', () => {
@@ -272,10 +273,12 @@ describe('accounts and categories layout hooks', () => {
     expect(html).toMatch(/<label for="[^"]+"[^>]*>Account Name<\/label>/);
     expect(html).toMatch(/<label for="[^"]+"[^>]*>Type<\/label>/);
   });
-  it('desktop density: row actions are 36px, phone keeps 44px', () => {
-    expect(categories()).toContain('md:min-h-9');
-    expect(accounts()).toContain('md:min-h-9');
-    expect(accounts()).toContain('min-h-11');
+  it('row actions are ghost icon keys: min-h-11 (44px on phone, 40px on desktop through the spacing scale)', () => {
+    for (const html of [categories(), accounts()]) {
+      expect(html).toContain('key-ghost');
+      expect(html).toContain('min-h-11');
+    }
+    expect(accounts()).toContain('aria-label="Edit Home"');
   });
 });
 

@@ -102,6 +102,7 @@
     "createFailed": "Could not create the account. Try again.",
     "empty": "No accounts yet",
     "emptyHint": "Create one to start tracking, then link WhatsApp so the bot can record for you.",
+    "listTitle": "Your accounts",
     "accountCount": "{count, plural, one {# account} other {# accounts}}",
     "namePlaceholder": "e.g. Household",
     "deleteTitle": "Delete account",

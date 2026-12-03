@@ -18,6 +18,7 @@ import type { Category, CategoryLocale } from '@/lib/categories';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 
 interface Budget { id: string; category_id: string; amount: string }
 export default function DashboardPage() {
@@ -76,7 +77,7 @@ export default function DashboardPage() {
     return <p role="status" className="py-20 text-center text-sm text-muted">{t('loading')}</p>;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageShell>
       <PageHeader
         title={s('title')}
         subtitle={<>
@@ -130,6 +131,6 @@ export default function DashboardPage() {
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

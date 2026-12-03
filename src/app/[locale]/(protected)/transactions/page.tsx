@@ -12,6 +12,7 @@ import { Select } from '@/ui/Select';
 import { Segmented } from '@/ui/Segmented';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 import { useIsNarrow } from '@/lib/use-is-narrow';
 import { categoryLabel, categoryPath, type Category, type CategoryLocale } from '@/lib/categories';
 import type { Summary, TransactionRow } from '@/lib/reporting-contract';
@@ -134,7 +135,7 @@ export default function TransactionsPage() {
   const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
   const busy = !error && !catalogError && (loading || catalogLoading);
   return (
-    <div className="min-w-0">
+    <PageShell>
       <PageHeader
         title={t('title')}
         subtitle={showList ? <CountChip>{h('transactionCount', { count: total })}</CountChip> : undefined}
@@ -262,6 +263,6 @@ export default function TransactionsPage() {
           </footer>
         </Panel>
       )}
-    </div>
+    </PageShell>
   );
 }

@@ -16,6 +16,7 @@ import { Key } from '@/ui/Key';
 import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
+import { PageShell } from '@/ui/PageShell';
 
 const blank = { name_id: '', name_en: '', parent_id: '', type: 'expense' as CategoryType, budget: '' };
 
@@ -131,7 +132,7 @@ export default function CategoriesPage() {
     catch { if (account === currentAccount.current) setError(t('saveFailed')); }
   }
   const parents = cats.filter(c => c.is_active && !c.parent_id && c.type === form.type && c.code !== 'salary');
-  return <div className="min-w-0 max-w-4xl">
+  return <PageShell>
     <PageHeader
       title={t('categories')}
       subtitle={!loading && !error ? <StatChip icon={<Icon name="categories" size={14} />}>{t('categoryCount', { count: cats.length })}</StatChip> : undefined}
@@ -143,7 +144,7 @@ export default function CategoriesPage() {
       )}
     />
     <CategoryList cats={cats} budgets={budgets} summary={summary} owner={owner} locale={locale} loading={loading} error={error} onRetry={() => setTick(n => n + 1)} onEdit={open} onRemove={setRemoving} onAdd={type => { open(); setForm(f => ({ ...f, type })); }} />
-    <p className="inset mt-4 px-4 py-3 text-xs text-muted">{t('legacyBudgetNote')}</p>
+    <p className="inset mt-4 px-4 py-3 text-xs text-muted md:mt-5 md:px-6.5">{t('legacyBudgetNote')}</p>
     <ConfirmSheet
       open={!!removing && owner} title={t('deactivateTitle')} message={t('confirmDelete')} name={removing ? categoryLabel(removing, locale) : undefined}
       confirmLabel={t('delete')} cancelLabel={t('cancel')} onConfirm={() => removing && remove(removing)} onCancel={() => setRemoving(null)}
@@ -156,5 +157,5 @@ export default function CategoriesPage() {
         onSource={l => { cancelSuggestion(); setSource(l); }} onChange={change} onSuggest={suggest} onSubmit={save} onCancel={close}
       />
     </Sheet>
-  </div>;
+  </PageShell>;
 }
