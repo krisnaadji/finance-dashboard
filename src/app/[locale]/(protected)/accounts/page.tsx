@@ -5,6 +5,11 @@ import { refreshAccountSwitcher } from '@/components/AccountSwitcher';
 import { AccountList, AccountsSkeleton, type Account, type Invite, type Member } from '@/components/accounts/AccountList';
 import { ErrorState } from '@/components/PageState';
 import { Input } from '@/ui/Field';
+import { FormField } from '@/ui/FormField';
+import { Sheet } from '@/ui/Sheet';
+import { Icon } from '@/ui/Icon';
+import { StatChip } from '@/ui/Chip';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Panel } from '@/ui/Panel';
@@ -20,6 +25,8 @@ export default function AccountsPage() {
   const [name, setName] = useState('');
   const [type, setType] = useState<'personal' | 'group'>('personal');
   const [creating, setCreating] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [removing, setRemoving] = useState<Account | null>(null);
   const [createError, setCreateError] = useState('');
   const createOperation = useRef<{ payload: string; id: string } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -66,9 +73,9 @@ export default function AccountsPage() {
     if (Array.isArray(data)) setMembers((prev) => ({ ...prev, [accountId]: data }));
   }
 
-  async function createAccount() {
+  async function createAccount(): Promise<boolean> {
     const accountName = name.trim();
-    if (!accountName) return;
+    if (!accountName) return false;
     const payload = JSON.stringify({ name: accountName, type });
     if (!createOperation.current || createOperation.current.payload !== payload) {
       createOperation.current = { payload, id: crypto.randomUUID() };
@@ -84,7 +91,7 @@ export default function AccountsPage() {
       const data = await res.json();
       if (!res.ok || typeof data.id !== 'string') {
         setCreateError(t('createFailed'));
-        return;
+        return false;
       }
       const newAcc = { ...data, role: 'owner' };
       setAccounts((prev) => [...prev, newAcc]);
@@ -92,8 +99,10 @@ export default function AccountsPage() {
       createOperation.current = null;
       refreshAccountSwitcher();
       if (newAcc.type === 'group') loadMembers(newAcc.id);
+      return true;
     } catch {
       setCreateError(t('createFailed'));
+      return false;
     } finally {
       setCreating(false);
     }
@@ -113,7 +122,6 @@ export default function AccountsPage() {
   }
 
   async function deleteAccount(id: string) {
-    if (!confirm(t('confirmDelete'))) return;
     setDeleting(id);
     await fetch('/api/accounts?id=' + id, { method: 'DELETE', credentials: 'include' });
     setAccounts((prev) => prev.filter((a) => a.id !== id));
@@ -152,46 +160,32 @@ export default function AccountsPage() {
 
   return (
     <div className="max-w-3xl min-w-0">
-      <PageHeader title={t('title')} />
-
-      <Panel className="mb-4">
-        <h2 className="mb-1 text-sm font-medium text-muted">{t('displayName')}</h2>
-        <p className="mb-3 text-xs text-muted">{t('displayNameHelp')}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            aria-label={t('displayName')}
-            placeholder={t('displayNamePlaceholder')}
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-          />
-          <Key variant="ink" className="sm:shrink-0" onClick={saveDisplayName} disabled={savingName || !displayName.trim()}>
-            {nameSaved ? t('saved') : savingName ? t('saving') : t('save')}
+      <PageHeader
+        title={t('title')}
+        subtitle={!loading && !loadError ? <StatChip icon={<Icon name="accounts" size={14} />}>{t('accountCount', { count: accounts.length })}</StatChip> : undefined}
+        actions={
+          <Key variant="ink" onClick={() => { setCreateError(''); setCreateOpen(true); }} aria-label={t('create')} className="max-md:px-0 md:px-5">
+            <Icon name="plus" strokeWidth={2.2} />
+            <span className="max-md:sr-only">{t('create')}</span>
           </Key>
-        </div>
-      </Panel>
+        }
+      />
 
       <Panel className="mb-4">
-        <h2 className="mb-3 text-sm font-medium text-muted">{t('create')}</h2>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            aria-label={t('name')}
-            value={name}
-            onChange={(e) => { setName(e.target.value); createOperation.current = null; setCreateError(''); }}
-            placeholder={t('name')}
-          />
-          <div className="sm:w-44 sm:shrink-0">
-            <Select
-              aria-label={t('type')}
-              value={type}
-              onValueChange={(v) => { setType(v as 'personal' | 'group'); createOperation.current = null; setCreateError(''); }}
-              options={[{ value: 'personal', label: t('personal') }, { value: 'group', label: t('group') }]}
+        <FormField label={t('displayName')} htmlFor="display-name">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              id="display-name"
+              placeholder={t('displayNamePlaceholder')}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
             />
+            <Key variant="ink" className="sm:shrink-0" onClick={saveDisplayName} disabled={savingName || !displayName.trim()}>
+              {nameSaved ? t('saved') : savingName ? t('saving') : t('save')}
+            </Key>
           </div>
-          <Key variant="ink" className="sm:shrink-0" onClick={createAccount} disabled={creating || !name.trim()}>
-            {creating ? t('saving') : t('create')}
-          </Key>
-        </div>
-        {createError && <p role="alert" className="mt-3 text-sm text-accent-text">{createError}</p>}
+        </FormField>
+        <p className="mt-2 text-xs text-muted">{t('displayNameHelp')}</p>
       </Panel>
 
       {loading ? (
@@ -218,12 +212,52 @@ export default function AccountsPage() {
           onSaveEdit={saveEdit}
           onCancelEdit={() => setEditingId(null)}
           deleting={deleting}
-          onDelete={deleteAccount}
+          onDelete={(id) => setRemoving(accounts.find((a) => a.id === id) ?? null)}
           inviting={inviting}
           invite={invite}
           onInvite={generateInvite}
+          onCreate={() => { setCreateError(''); setCreateOpen(true); }}
         />
       )}
+
+      {/* Create: a Sheet, not an always-open panel. Dismissal is ignored while the request runs. */}
+      <Sheet open={createOpen} onOpenChange={(o) => { if (!o && !creating) setCreateOpen(false); }} title={t('create')}>
+        <form
+          onSubmit={async (e) => { e.preventDefault(); if (await createAccount()) setCreateOpen(false); }}
+        >
+          <fieldset disabled={creating} className="m-0 min-w-0 space-y-3 border-0 p-0">
+            <FormField label={t('name')} htmlFor="new-account-name">
+              <Input
+                id="new-account-name"
+                value={name}
+                onChange={(e) => { setName(e.target.value); createOperation.current = null; setCreateError(''); }}
+                placeholder={t('namePlaceholder')}
+                autoComplete="off"
+              />
+            </FormField>
+            <FormField label={t('type')} htmlFor="new-account-type">
+              <Select
+                id="new-account-type"
+                aria-label={t('type')}
+                value={type}
+                onValueChange={(v) => { setType(v as 'personal' | 'group'); createOperation.current = null; setCreateError(''); }}
+                options={[{ value: 'personal', label: t('personal') }, { value: 'group', label: t('group') }]}
+              />
+            </FormField>
+            {createError && <p role="alert" className="text-sm text-accent-text">{createError}</p>}
+            <div className="flex gap-2">
+              <Key type="submit" variant="ink" className="flex-1" disabled={creating || !name.trim()}>{creating ? t('saving') : t('create')}</Key>
+              <Key className="flex-1" onClick={() => setCreateOpen(false)}>{t('cancel')}</Key>
+            </div>
+          </fieldset>
+        </form>
+      </Sheet>
+
+      <ConfirmSheet
+        open={!!removing} title={t('deleteTitle')} message={t('confirmDelete')} name={removing?.name}
+        confirmLabel={t('delete')} cancelLabel={t('cancel')}
+        onConfirm={() => { const id = removing?.id; setRemoving(null); if (id) deleteAccount(id); }} onCancel={() => setRemoving(null)}
+      />
     </div>
   );
 }

@@ -220,6 +220,65 @@ describe('categories', () => {
   });
 });
 
+describe('accounts and categories layout hooks', () => {
+  it('categories: sections have an arrow, title and count chip; children sit in an indented tree under their parent', () => {
+    const html = categories();
+    expect(html.match(/data-count/g)).toHaveLength(2);
+    expect(html).toContain('data-arrow="up"');
+    expect(html).toContain('data-arrow="down"');
+    const tree = html.match(/<ul data-children[^>]*>.*?<\/ul>/)?.[0] ?? '';
+    expect(tree).toContain('border-s-2');
+    expect(tree).toContain('Care');
+    expect(html.indexOf('Pets')).toBeLessThan(html.indexOf('data-children'));
+    expect(html).not.toContain('↳'); // no text glyph standing in for hierarchy
+  });
+  it('categories: default / custom / inactive are tags, not bare text', () => {
+    const html = categories({ cats: [pets, cat({ id: 'old', name_en: 'Old', is_active: false })] });
+    expect(html).toContain(`>${en.hierarchy.custom}</span>`);
+    expect(html).toContain(`>${en.hierarchy.inactive}</span>`);
+    expect(html).toContain('rounded-full bg-well');
+  });
+  it('categories: empty column is a designed empty state with an Add action for owners only', () => {
+    const owner = categories({ cats: [], onAdd: noop });
+    expect(owner.match(/data-empty="empty"/g)).toHaveLength(2);
+    expect(owner).toContain(en.hierarchy.addCategory);
+    const member = categories({ cats: [], owner: false, onAdd: noop });
+    expect(member).toContain(en.hierarchy.emptyCategories);
+    expect(member).not.toContain(en.hierarchy.addCategory);
+  });
+  it('categories form: every field has a visible label bound to its control', () => {
+    const html = render(h(CategoryForm, { editing: null, form: { name_id: '', name_en: '', parent_id: '', type: 'expense', budget: '' }, source: 'id', parents: [], saving: false, translating: false, translationError: '', formError: '', locale: 'en', onSource: noop, onChange: noop, onSuggest: noop, onSubmit: noop, onCancel: noop }));
+    const labels = [...html.matchAll(/<label for="([^"]+)"/g)].map(m => m[1]);
+    expect(labels.length).toBeGreaterThanOrEqual(5);
+    for (const id of labels) expect(html, id).toContain(`id="${id}"`);
+  });
+  it('accounts: designed empty state with a create action; none without one', () => {
+    const html = accounts({ accounts: [], onCreate: noop });
+    expect(html).toContain('data-empty="empty"');
+    expect(html).toContain(en.accounts.emptyHint);
+    expect(html).toContain(en.accounts.create);
+    expect(accounts({ accounts: [] })).not.toContain(en.accounts.create);
+    expect(accounts({ accounts: [], onCreate: noop }, 'id')).toContain(id.accounts.emptyHint);
+  });
+  it('accounts: avatar initial, and members listed with avatar, name and a role tag', () => {
+    const html = accounts({ members: { a2: [{ id: 'm1', display_name: 'Rani', wa_phone: null, role: 'owner' }, { id: 'm2', display_name: 'Budi', wa_phone: null, role: 'member' }] } });
+    expect(html).toContain('class="avatar');
+    expect(html.match(/rounded-full bg-well/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain(en.accounts.roleOwner);
+    expect(html).toContain(en.accounts.roleMember);
+  });
+  it('accounts: inline edit fields are labelled', () => {
+    const html = accounts({ editingId: 'a1', editName: 'Home' });
+    expect(html).toMatch(/<label for="[^"]+"[^>]*>Account Name<\/label>/);
+    expect(html).toMatch(/<label for="[^"]+"[^>]*>Type<\/label>/);
+  });
+  it('desktop density: row actions are 36px, phone keeps 44px', () => {
+    expect(categories()).toContain('md:min-h-9');
+    expect(accounts()).toContain('md:min-h-9');
+    expect(accounts()).toContain('min-h-11');
+  });
+});
+
 describe('login and invite', () => {
   it('auth frame names the app and is centred on the ground, no sidebar', () => {
     const html = render(h(AuthFrame, null, h('p', null, 'body')));
