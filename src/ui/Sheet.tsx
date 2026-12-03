@@ -3,16 +3,21 @@
 import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 
-type Props = { open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; initialFocus?: RefObject<HTMLElement | null> };
+type Props = { open: boolean; onOpenChange: (o: boolean) => void; title: string; meta?: ReactNode; children: ReactNode; initialFocus?: RefObject<HTMLElement | null> };
 
-// Bottom sheet under 768px, centered dialog above (see .sheet-popup). Focus trap and Escape come from Base UI.
-export function Sheet({ open, onOpenChange, title, children, initialFocus }: Props) {
+// Bottom sheet under 768px (grabber, title row), centered dialog above (see .sheet-popup).
+// Focus trap and Escape come from Base UI; an open Select list inside takes Escape first.
+export function Sheet({ open, onOpenChange, title, meta, children, initialFocus }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="sheet-backdrop" />
-        <Dialog.Popup className="sheet-popup p-4" initialFocus={initialFocus}>
-          <Dialog.Title className="mb-3 text-base font-semibold">{title}</Dialog.Title>
+        <Dialog.Popup className="sheet-popup px-4.5 pt-3 pb-6.5 md:p-5" initialFocus={initialFocus}>
+          <div aria-hidden className="inset mx-auto mb-3.5 h-1.25 w-10.5 rounded-full md:hidden" />
+          <div className="mb-3.5 flex items-baseline justify-between gap-3">
+            <Dialog.Title className="min-w-0 truncate text-[1.1875rem] font-semibold tracking-tight">{title}</Dialog.Title>
+            {meta && <span className="shrink-0 text-[0.8125rem] text-muted">{meta}</span>}
+          </div>
           {children}
         </Dialog.Popup>
       </Dialog.Portal>

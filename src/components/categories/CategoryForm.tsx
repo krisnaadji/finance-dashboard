@@ -2,7 +2,8 @@
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { categoryLabel, type Category, type CategoryLocale, type CategoryType } from '@/lib/categories';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 
 export interface CategoryFormValues { name_id: string; name_en: string; parent_id: string; type: CategoryType; budget: string }
@@ -36,10 +37,7 @@ export function CategoryForm({ editing, form, source, parents, saving, translati
         {(!editing || editing.is_custom) && (
           <>
             <Field label={t('originalLanguage')}>
-              <Select value={source} onChange={e => onSource(e.target.value as CategoryLocale)}>
-                <option value="id">Bahasa Indonesia</option>
-                <option value="en">English</option>
-              </Select>
+              <Select aria-label={t('originalLanguage')} value={source} onValueChange={v => onSource(v as CategoryLocale)} options={[{ value: 'id', label: 'Bahasa Indonesia' }, { value: 'en', label: 'English' }]} />
             </Field>
             {(['id', 'en'] as const).map(language => (
               <Field key={language} label={t(language === 'id' ? 'nameId' : 'nameEn')}>
@@ -53,16 +51,10 @@ export function CategoryForm({ editing, form, source, parents, saving, translati
         {!editing && (
           <>
             <Field label={t('type')}>
-              <Select value={form.type} onChange={e => onChange({ type: e.target.value as CategoryType, parent_id: '' })}>
-                <option value="expense">{t('expense')}</option>
-                <option value="income">{t('income')}</option>
-              </Select>
+              <Select aria-label={t('type')} value={form.type} onValueChange={v => onChange({ type: v as CategoryType, parent_id: '' })} options={[{ value: 'expense', label: t('expense') }, { value: 'income', label: t('income') }]} />
             </Field>
             <Field label={t('parent')}>
-              <Select value={form.parent_id} onChange={e => onChange({ parent_id: e.target.value })}>
-                <option value="">{t('root')}</option>
-                {parents.map(c => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
-              </Select>
+              <Select aria-label={t('parent')} value={form.parent_id} onValueChange={v => onChange({ parent_id: v })} options={[{ value: '', label: t('root') }, ...parents.map(c => ({ value: c.id, label: categoryLabel(c, locale) }))]} />
             </Field>
           </>
         )}

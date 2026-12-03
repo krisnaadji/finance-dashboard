@@ -7,7 +7,8 @@ import { AddTransactionModal } from '@/components/AddTransactionModal';
 import { PeriodControl, PeriodKey, createInitialPeriodValue, type PeriodValue } from '@/components/PeriodControl';
 import { Panel } from '@/ui/Panel';
 import { Key } from '@/ui/Key';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Segmented } from '@/ui/Segmented';
 import { Icon } from '@/ui/Icon';
 import { PageHeader } from '@/ui/PageHeader';
@@ -164,18 +165,25 @@ export default function TransactionsPage() {
             onChange={(v) => { setType(v); setCategoryId(''); setDetail(''); }}
           />
         </div>
-        <Select aria-label={t('category')} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setDetail(''); }} className="max-md:order-2 max-md:w-auto max-md:flex-1 md:w-48">
-          <option value="">{h('allCategories')}</option>
-          {filteredCategories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
-        </Select>
+        <div className="min-w-0 max-md:order-2 max-md:flex-1 md:w-48">
+          <Select
+            aria-label={t('category')}
+            value={categoryId}
+            onValueChange={(v) => { setCategoryId(v); setDetail(''); }}
+            options={[{ value: '', label: h('allCategories') }, ...filteredCategories.map((c) => ({ value: c.id, label: categoryLabel(c, locale) }))]}
+          />
+        </div>
         {parent && !parent.parent_id && (
-          <Select aria-label={h('subcategory')} value={detail} onChange={e => setDetail(e.target.value)} className="max-md:order-2 max-md:w-auto max-md:flex-1 md:w-48">
-            <option value="">{h('allDetail')}</option>
-            <option value="direct">{h('direct')}</option>
-            {detailOptions.map(c => <option key={c.id} value={c.id}>{categoryLabel(c, locale)}</option>)}
-          </Select>
+          <div className="min-w-0 max-md:order-2 max-md:flex-1 md:w-48">
+            <Select
+              aria-label={h('subcategory')}
+              value={detail}
+              onValueChange={setDetail}
+              options={[{ value: '', label: h('allDetail') }, { value: 'direct', label: h('direct') }, ...detailOptions.map(c => ({ value: c.id, label: categoryLabel(c, locale) }))]}
+            />
+          </div>
         )}
-        <div className="flex min-w-0 flex-1 basis-full gap-2 max-md:order-first md:min-w-64 md:basis-0">
+        <div className="flex min-w-0 flex-1 basis-full items-center gap-2 max-md:order-first md:min-w-64 md:basis-0">
           <label className="relative min-w-0 flex-1">
             <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"><Icon name="search" /></span>
             <Input
@@ -185,7 +193,7 @@ export default function TransactionsPage() {
               value={draftSearch}
               onChange={(e) => setDraftSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && setSearch(draftSearch)}
-              className="pl-10"
+              className="pr-3 pl-10"
             />
           </label>
           <Key onClick={() => setSearch(draftSearch)}>{t('searchButton')}</Key>
@@ -227,14 +235,13 @@ export default function TransactionsPage() {
           {/* Result count + page size */}
           <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5 text-xs text-muted">
             <span className="tabular-nums">{showList && h('transactionCount', { count: total })}</span>
-            <label className="flex items-center gap-1.5">
-              <span>{h('show')}</span>
+            <div className="flex items-center gap-1.5">
+              <span aria-hidden>{h('show')}</span>
               <span className="w-24">
-                <Select aria-label={h('show')} value={String(size)} onChange={(e) => setSize(Number(e.target.value))} className="text-xs">
-                  {PAGE_SIZE_OPTIONS.map((s) => <option key={String(s)} value={String(s)}>{s === 99999 ? t('allSizes') : s}</option>)}
-                </Select>
+                <Select aria-label={h('show')} value={String(size)} onValueChange={(v) => setSize(Number(v))} className="px-3 text-xs"
+                  options={PAGE_SIZE_OPTIONS.map((s) => ({ value: String(s), label: s === 99999 ? t('allSizes') : String(s) }))} />
               </span>
-            </label>
+            </div>
           </div>
         </Panel>
       )}

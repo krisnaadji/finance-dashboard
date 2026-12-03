@@ -3,7 +3,8 @@ import { useTranslations } from 'next-intl';
 import { LinkCodeModal } from '@/components/LinkCodeModal';
 import { EmptyState } from '@/components/PageState';
 import { Chip } from '@/ui/Chip';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Panel } from '@/ui/Panel';
 import { Skeleton } from '@/ui/Skeleton';
@@ -76,10 +77,7 @@ export function AccountList(p: Props) {
               {p.editingId === acc.id ? (
                 <div className="space-y-3">
                   <Input aria-label={t('name')} value={p.editName} onChange={e => p.onEditName(e.target.value)} />
-                  <Select aria-label={t('type')} value={p.editType} onChange={e => p.onEditType(e.target.value as AccountType)}>
-                    <option value="personal">{t('personal')}</option>
-                    <option value="group">{t('group')}</option>
-                  </Select>
+                  <Select aria-label={t('type')} value={p.editType} onValueChange={v => p.onEditType(v as AccountType)} options={[{ value: 'personal', label: t('personal') }, { value: 'group', label: t('group') }]} />
                   <div className="flex gap-2">
                     <Key variant="ink" className="flex-1" onClick={() => p.onSaveEdit(acc.id)}>{t('save')}</Key>
                     <Key className="flex-1" onClick={p.onCancelEdit}>{t('cancel')}</Key>

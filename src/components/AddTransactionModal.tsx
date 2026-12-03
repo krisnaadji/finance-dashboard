@@ -8,6 +8,7 @@ import { formatIDR, today } from '@/lib/utils';
 import { Sheet } from '@/ui/Sheet';
 import { Key } from '@/ui/Key';
 import { Input } from '@/ui/Field';
+import { AmountInput, FormField } from '@/ui/FormField';
 import { Segmented } from '@/ui/Segmented';
 
 interface Transaction {
@@ -155,7 +156,6 @@ export function AddTransactionModal({ accountId, open, onClose, onCreated }: Pro
     }
   }
 
-  const label = 'mb-1 block text-xs text-muted';
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o && !saving) onClose(); }} title={t('title')}>
       {/* Budget warning banner (shown after a successful save) */}
@@ -176,45 +176,42 @@ export function AddTransactionModal({ accountId, open, onClose, onCreated }: Pro
       )}
 
       {!successTxn && (
-        <form onSubmit={handleSubmit}><fieldset disabled={saving} className="min-w-0 space-y-3">
-          <div>
-            <p className={label}>{t('type')}</p>
-            <Segmented
-              value={type}
-              onChange={setType}
-              ariaLabel={t('type')}
-              options={[{ value: 'expense', label: `− ${t('expense')}` }, { value: 'income', label: `+ ${t('income')}` }]}
-            />
-          </div>
+        // Same layout as the phone edit sheet (mock): ink type switch, Rp amount, date + category, description.
+        <form onSubmit={handleSubmit}><fieldset disabled={saving} className="flex min-w-0 flex-col gap-3.5 border-0 p-0">
+          <Segmented
+            value={type}
+            onChange={setType}
+            ariaLabel={t('type')}
+            fill
+            tone="ink"
+            options={[{ value: 'expense', label: `− ${t('expense')}` }, { value: 'income', label: `+ ${t('income')}` }]}
+          />
 
-          <div>
-            <label htmlFor={`${titleId}-date`} className={label}>{t('date')}</label>
-            <Input type="date" id={`${titleId}-date`} value={date} onChange={(e) => setDate(e.target.value)} required className="appearance-none" />
-          </div>
-
-          <div>
-            <label htmlFor={`${titleId}-amount`} className={label}>{t('amount')}</label>
-            <Input
+          <FormField label={t('amount')} htmlFor={`${titleId}-amount`}>
+            <AmountInput
               type="number" id={`${titleId}-amount`} inputMode="decimal" min="0" step="any"
               value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="0"
-              className="tabular-nums [appearance:textfield]"
             />
-          </div>
+          </FormField>
 
           {catalogLoading && <p role="status" className="text-sm text-muted">{h('loading')}</p>}
           {catalogError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-accent-text">{h('loadFailed')} <Key onClick={() => setCatalogTick(n => n + 1)}>{h('retry')}</Key></div>}
-          <CategorySelector categories={cats} type={type} value={categoryId || null} onChange={id => setCategoryId(id ?? '')} locale={locale} disabled={saving || catalogLoading || catalogError} />
-
-          <div>
-            <label htmlFor={`${titleId}-description`} className={label}>{t('description')}</label>
-            <Input type="text" id={`${titleId}-description`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('descriptionPlaceholder')} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <FormField label={t('date')} htmlFor={`${titleId}-date`}>
+              <Input type="date" id={`${titleId}-date`} value={date} onChange={(e) => setDate(e.target.value)} required className="h-12.5 appearance-none rounded-well text-[0.9375rem]" />
+            </FormField>
+            <CategorySelector categories={cats} type={type} value={categoryId || null} onChange={id => setCategoryId(id ?? '')} locale={locale} disabled={saving || catalogLoading || catalogError} className="min-h-12.5 rounded-well" />
           </div>
+
+          <FormField label={t('description')} htmlFor={`${titleId}-description`}>
+            <Input type="text" id={`${titleId}-description`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('descriptionPlaceholder')} className="h-12.5 rounded-well text-[0.9375rem]" />
+          </FormField>
 
           {error && <p role="alert" className="rounded-control bg-accent-soft px-3 py-2 text-sm text-accent-text">{error}</p>}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Key onClick={onClose} disabled={saving}>{t('cancel')}</Key>
-            <Key type="submit" variant="ink" disabled={saving}>{saving ? t('saving') : t('save')}</Key>
+          <div className="mt-0.5 flex gap-2.5">
+            <Key onClick={onClose} disabled={saving} className="min-h-12.5 flex-1 rounded-well text-[0.9375rem]">{t('cancel')}</Key>
+            <Key type="submit" variant="ink" disabled={saving} className="min-h-12.5 flex-1 rounded-well text-[0.9375rem]">{saving ? t('saving') : t('save')}</Key>
           </div>
         </fieldset></form>
       )}

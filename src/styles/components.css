@@ -20,6 +20,12 @@
   box-sizing: border-box;
 }
 
+/* Field raised out of a pressed well (inline row editor): panel face, measured field border, button edge. */
+.field-raised {
+  background: var(--panel);
+  box-shadow: 0 3px 0 var(--btn-edge-1), 0 4px 0 var(--btn-edge-2);
+}
+
 /* Pressed-in surface (tiles, tracks, segmented rail): decorative, not a field. */
 .inset {
   background: var(--well);
@@ -107,6 +113,14 @@
   border-color: var(--line);
   color: var(--text);
   box-shadow: 0 3px 0 var(--btn-edge-1), 0 4px 0 var(--btn-edge-2);
+}
+
+/* Ink tone: the chosen option is a dark key (transaction type in the sheets). */
+.seg-ink .seg-item[aria-pressed='true'] {
+  background: var(--key-ink);
+  border-color: transparent;
+  color: var(--on-key);
+  box-shadow: 0 3px 0 var(--key-edge-1), 0 4px 0 var(--key-edge-2);
 }
 
 /* Full-width segmented control: options share the row and may shrink (360px). */
@@ -204,7 +218,7 @@
   right: 0;
   bottom: 0;
   border-top: 1px solid var(--line);
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  border-radius: 28px 28px 0 0;
 }
 @media (min-width: 768px) {
   .sheet-popup {

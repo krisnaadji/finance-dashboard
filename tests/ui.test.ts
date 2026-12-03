@@ -6,7 +6,8 @@ import { Key } from '@/ui/Key';
 import { Skeleton } from '@/ui/Skeleton';
 import { Chip } from '@/ui/Chip';
 import { Segmented } from '@/ui/Segmented';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Panel } from '@/ui/Panel';
 
 const cls = (html: string) => /class="([^"]*)"/.exec(html)?.[1];
@@ -68,7 +69,12 @@ describe('ui primitives', () => {
 
   it('Input/Select never overflow and Panel renders as chosen element', () => {
     expect(renderToStaticMarkup(h(Input, { type: 'date' }))).toContain('min-w-0');
-    expect(renderToStaticMarkup(h(Select, {}))).toContain('w-full');
+    const select = renderToStaticMarkup(h(Select, { value: 'a', onValueChange: () => {}, 'aria-label': 'Type', options: [{ value: 'a', label: 'Alpha' }] }));
+    expect(select).toContain('role="combobox"');
+    expect(select).toContain('aria-label="Type"');
+    expect(select).toContain('Alpha');
+    const trigger = select.match(/<button[^>]*class="([^"]*)"/)?.[1].split(' ') ?? [];
+    for (const c of ['key', 'min-h-11', 'w-full']) expect(trigger).toContain(c);
     expect(renderToStaticMarkup(h(Panel, { as: 'div' }, 'x'))).toMatch(/^<div/);
   });
 });

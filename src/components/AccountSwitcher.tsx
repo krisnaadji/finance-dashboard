@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Select } from '@base-ui/react/select';
+import { SelectItem, SelectPopup, SelectRoot, SelectTrigger } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
@@ -113,8 +113,8 @@ export function AccountSwitcher({ folded = false }: { folded?: boolean }) {
   const active = accounts.find(a => a.id === current) ?? accounts[0];
   const typeLabel = (a: Account) => (a.type === 'group' ? t('group') : t('personal'));
   return (
-    <Select.Root value={active.id} onValueChange={(v) => typeof v === 'string' && handleChange(v)}>
-      <Select.Trigger
+    <SelectRoot value={active.id} onValueChange={(v) => typeof v === 'string' && handleChange(v)}>
+      <SelectTrigger
         data-account-trigger
         aria-label={`${t('title')}: ${active.name}`}
         className={cn('key flex min-h-11 w-full items-center gap-2.5 rounded-well px-2.75 py-2 text-left md:min-h-0 md:gap-2 md:rounded-control md:py-1.5', folded && 'md:justify-center md:px-0')}
@@ -125,24 +125,13 @@ export function AccountSwitcher({ folded = false }: { folded?: boolean }) {
           <span className="block truncate text-xs text-muted">{typeLabel(active)}</span>
         </span>
         <Icon name="updown" size={16} className="fold-hide shrink-0 text-muted" />
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Positioner sideOffset={8} alignItemWithTrigger={false} align="start" className="z-60">
-          <Select.Popup className="menu-popup">
-            {accounts.map((a) => (
-              <Select.Item key={a.id} value={a.id} className="menu-item">
-                <Initial name={a.name} />
-                <span className="min-w-0 flex-1 leading-tight">
-                  <Select.ItemText className="block truncate text-sm">{a.name}</Select.ItemText>
-                  <span className="block truncate text-xs font-normal text-muted">{typeLabel(a)}</span>
-                </span>
-                <Select.ItemIndicator className="text-text"><Icon name="check" size={16} strokeWidth={2.2} /></Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
+      </SelectTrigger>
+      <SelectPopup>
+        {accounts.map((a) => (
+          <SelectItem key={a.id} value={a.id} text={a.name} hint={typeLabel(a)}><Initial name={a.name} /></SelectItem>
+        ))}
+      </SelectPopup>
+    </SelectRoot>
   );
 }
 

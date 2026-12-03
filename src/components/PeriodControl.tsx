@@ -5,7 +5,8 @@ import { isBusinessDate } from '@/lib/financial-validation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented } from '@/ui/Segmented';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Icon } from '@/ui/Icon';
 import { cn } from '@/lib/cn';
@@ -302,26 +303,22 @@ export function PeriodControl({ accountId, value, onChange, className = '', id, 
             <label className={label}>
               <span>{t('month')}</span>
               <Select
-                value={value.salaryMonth}
-                onChange={(event) => updateSalaryTarget({ salaryMonth: Number(event.target.value) })}
-                className="sm:w-auto"
-              >
-                {months.map((month) => (
-                  <option key={month.value} value={month.value}>{month.label}</option>
-                ))}
-              </Select>
+                aria-label={t('month')}
+                value={String(value.salaryMonth)}
+                onValueChange={(v) => updateSalaryTarget({ salaryMonth: Number(v) })}
+                options={months.map((month) => ({ value: String(month.value), label: month.label }))}
+                className="sm:w-36"
+              />
             </label>
             <label className={label}>
               <span>{t('year')}</span>
               <Select
-                value={value.salaryYear}
-                onChange={(event) => updateSalaryTarget({ salaryYear: Number(event.target.value) })}
-                className="sm:w-auto"
-              >
-                {years.map((year) => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </Select>
+                aria-label={t('year')}
+                value={String(value.salaryYear)}
+                onValueChange={(v) => updateSalaryTarget({ salaryYear: Number(v) })}
+                options={years.map((year) => ({ value: String(year), label: String(year) }))}
+                className="sm:w-28"
+              />
             </label>
           </div>
         )}

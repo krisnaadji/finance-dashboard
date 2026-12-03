@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { refreshAccountSwitcher } from '@/components/AccountSwitcher';
 import { AccountList, AccountsSkeleton, type Account, type Invite, type Member } from '@/components/accounts/AccountList';
 import { ErrorState } from '@/components/PageState';
-import { Input, Select } from '@/ui/Field';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
 import { Key } from '@/ui/Key';
 import { Panel } from '@/ui/Panel';
 import { PageHeader } from '@/ui/PageHeader';
@@ -178,15 +179,14 @@ export default function AccountsPage() {
             onChange={(e) => { setName(e.target.value); createOperation.current = null; setCreateError(''); }}
             placeholder={t('name')}
           />
-          <Select
-            aria-label={t('type')}
-            value={type}
-            onChange={(e) => { setType(e.target.value as 'personal' | 'group'); createOperation.current = null; setCreateError(''); }}
-            className="sm:w-auto"
-          >
-            <option value="personal">{t('personal')}</option>
-            <option value="group">{t('group')}</option>
-          </Select>
+          <div className="sm:w-44 sm:shrink-0">
+            <Select
+              aria-label={t('type')}
+              value={type}
+              onValueChange={(v) => { setType(v as 'personal' | 'group'); createOperation.current = null; setCreateError(''); }}
+              options={[{ value: 'personal', label: t('personal') }, { value: 'group', label: t('group') }]}
+            />
+          </div>
           <Key variant="ink" className="sm:shrink-0" onClick={createAccount} disabled={creating || !name.trim()}>
             {creating ? t('saving') : t('create')}
           </Key>

@@ -12,6 +12,11 @@ import { foldedCookie } from '@/lib/sidebar-state';
 import { NavItems } from './NavItems';
 import { SalaryCycleCard } from './SalaryCycleCard';
 
+/** Escape closes the drawer, except inside an open list (account switcher, any Select): that closes only the list. */
+export function closesDrawer(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
+  return e.key === 'Escape' && !(e.target as Element | null)?.closest?.('[role="listbox"]');
+}
+
 function Brand({ folded }: { folded: boolean }) {
   return (
     <div className={cn('flex items-center gap-2.75 px-1 pt-1 pb-3.5 md:gap-2.5 md:pt-0.5 md:pb-2.5', folded && 'md:justify-center md:px-0')}>
@@ -49,7 +54,7 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       // Escape inside the account list closes only that list.
-      const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !(e.target as Element | null)?.closest?.('[role="listbox"]') && setOpen(false);
+      const onKey = (e: KeyboardEvent) => closesDrawer(e) && setOpen(false);
       window.addEventListener('keydown', onKey);
       return () => {
         document.body.style.overflow = prevOverflow;

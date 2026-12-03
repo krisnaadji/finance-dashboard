@@ -200,6 +200,10 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
       layout={as} form={editForm} onChange={setEditForm} categories={[...cats, ...history]} original={original} locale={locale}
       saving={saving} selectorDisabled={saving || catalogLoading || catalogError} error={error}
       onSave={() => saveEdit(id)} onCancel={() => { editRevision.current++; setEditing(null); }}
+      heading={original ? label(original) : undefined}
+      meta={original ? [formatDate(original.date, locale), isGroup && original.recorded_by_name].filter(Boolean).join(' · ') : undefined}
+      // Phone: delete lives in the edit sheet (mock); it hands over to the same confirm sheet.
+      onDelete={as === 'narrow' && isOwner !== false && original ? () => { editRevision.current++; setEditing(null); setConfirming(original); } : undefined}
     />
   );
 
@@ -258,7 +262,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
                           <Key variant="ghost" onClick={() => startEdit(txn)} aria-label={t('editRow', { description: label(txn) })} className="px-0">
                             <Icon name="edit" />
                           </Key>
-                          {isOwner !== false && (
+                          {wide && isOwner !== false && (
                             <Key variant="ghost" onClick={() => setConfirming(txn)} disabled={deleting === txn.id} aria-busy={deleting === txn.id || undefined} aria-label={t('deleteRow', { description: label(txn) })} className="px-0">
                               <Icon name="trash" />
                             </Key>

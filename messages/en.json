@@ -55,6 +55,7 @@
     "deleteRow": "Delete {description}",
     "deleteConfirmTitle": "Delete transaction",
     "dayTotal": "Day total",
+    "editingRow": "Editing · {description} · {date}",
     "list": "Transactions list"
   },
   "addTransaction": {

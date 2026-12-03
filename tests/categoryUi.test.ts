@@ -24,8 +24,9 @@ describe('hierarchy presentation', () => {
   it('retains an inactive historical child and its translated path', () => {
     const inactive = { ...child, is_active: false };
     const html = renderToStaticMarkup(React.createElement(CategorySelector, { categories: [root, inactive], type: 'expense', value: inactive.id, historicalValue: inactive, onChange: () => {}, locale: 'en' }));
+    // The trigger shows the retained label and the form value stays the child id.
     expect(html).toContain('Pets / Care (inactive)');
-    expect(html).toMatch(/<option\b(?=[^>]*\bvalue="child")(?=[^>]*\bselected="")[^>]*>/);
+    expect(html).toMatch(/<input\b(?=[^>]*\bvalue="child")[^>]*>/);
   });
 
   it('shows root totals once and keeps uncategorized separate from drilldown', () => {

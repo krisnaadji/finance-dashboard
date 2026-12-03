@@ -55,6 +55,7 @@
     "deleteRow": "Hapus {description}",
     "deleteConfirmTitle": "Hapus transaksi",
     "dayTotal": "Total hari",
+    "editingRow": "Mengedit · {description} · {date}",
     "list": "Daftar transaksi"
   },
   "addTransaction": {
