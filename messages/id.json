@@ -176,6 +176,13 @@
     "prevMonth": "Bulan sebelumnya",
     "nextMonth": "Bulan berikutnya"
   },
+  "theme": {
+    "label": "Tema",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Sistem",
+    "cycle": "Tema: {current}. Ganti ke {next}"
+  },
   "language": { "label": "Bahasa", "id": "Indonesia", "en": "English" },
   "auth": { "signIn": "Masuk dengan Google", "signOut": "Keluar" },
   "login": {

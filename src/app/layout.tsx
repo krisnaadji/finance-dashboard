@@ -1,5 +1,6 @@
 // src/app/layout.tsx
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { themeInitScript } from '@/lib/theme';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -19,9 +20,16 @@ export const metadata: Metadata = {
   description: 'Personal finance tracking via WhatsApp',
 };
 
+// <meta name="color-scheme">; ThemeSwitcher keeps it and theme-color (read from --ground) in step with the chosen theme.
+export const viewport: Viewport = { colorScheme: 'light dark' };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html>
+    // suppressHydrationWarning: the blocking script below sets data-theme before React hydrates.
+    <html suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>{children}</body>
     </html>
   );

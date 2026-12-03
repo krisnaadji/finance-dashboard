@@ -1,5 +1,7 @@
-/* Keycap design tokens (light only). Hex values only; measured by tests/designTokens.test.ts */
+/* Keycap design tokens: light (default), dark via data-theme="dark" or, when the user has not chosen, prefers-color-scheme.
+   Hex values only; both sets are measured by tests/designTokens.test.ts (the two dark blocks must stay identical). */
 :root {
+  color-scheme: light;
   --ground: #EDEAE3;
   --panel: #FBFAF7;
   --side: #F3F0EA;
@@ -28,12 +30,103 @@
   --well-ring: #D2CDC1;
   --pressed-ring: #CFCABE;
 
+  /* Inset shade: the dark top edge of pressed wells and the scrim behind sheets (alpha varies per theme). */
+  --shade: #1C1B19;
+  --inset-a: 8%;
+  --inset-a-strong: 10%;
+  --scrim-a: 35%;
+
   --cat-1: #4F6F92;
   --cat-2: #A8692A;
   --cat-3: #4F8160;
   --cat-4: #9C5675;
   --cat-5: #7B7142;
   --cat-6: #666D79;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #151412;
+    --panel: #242220;
+    --side: #1C1A18;
+    --well: #181715;
+    --pressed: #121110;
+    --line: #3A3732;
+    --line-soft: #2E2B27;
+    --text: #F0EDE6;
+    --text-muted: #A8A398;
+    --accent: #E8683A;
+    --accent-text: #F4906A;
+    --accent-soft: #3A2218;
+    --income: #5FBF8F;
+    --expense: #F08A72;
+    --field-border: #85806F;
+    --key-ink: #E9E4DA;
+    --on-key: #1A1917;
+
+    --edge-1: #0E0D0C;
+    --edge-2: #090908;
+    --btn-edge-1: #0F0E0D;
+    --btn-edge-2: #0A0A09;
+    --key-edge-1: #A59F93;
+    --key-edge-2: #77726A;
+    --well-ring: #34312D;
+    --pressed-ring: #2E2B27;
+
+    --shade: #000000;
+    --inset-a: 45%;
+    --inset-a-strong: 50%;
+    --scrim-a: 60%;
+
+    --cat-1: #7FA3CC;
+    --cat-2: #D49A58;
+    --cat-3: #6FB583;
+    --cat-4: #CD84A6;
+    --cat-5: #B5A862;
+    --cat-6: #98A0AE;
+    }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #151412;
+  --panel: #242220;
+  --side: #1C1A18;
+  --well: #181715;
+  --pressed: #121110;
+  --line: #3A3732;
+  --line-soft: #2E2B27;
+  --text: #F0EDE6;
+  --text-muted: #A8A398;
+  --accent: #E8683A;
+  --accent-text: #F4906A;
+  --accent-soft: #3A2218;
+  --income: #5FBF8F;
+  --expense: #F08A72;
+  --field-border: #85806F;
+  --key-ink: #E9E4DA;
+  --on-key: #1A1917;
+
+  --edge-1: #0E0D0C;
+  --edge-2: #090908;
+  --btn-edge-1: #0F0E0D;
+  --btn-edge-2: #0A0A09;
+  --key-edge-1: #A59F93;
+  --key-edge-2: #77726A;
+  --well-ring: #34312D;
+  --pressed-ring: #2E2B27;
+
+  --shade: #000000;
+  --inset-a: 45%;
+  --inset-a-strong: 50%;
+  --scrim-a: 60%;
+
+  --cat-1: #7FA3CC;
+  --cat-2: #D49A58;
+  --cat-3: #6FB583;
+  --cat-4: #CD84A6;
+  --cat-5: #B5A862;
+  --cat-6: #98A0AE;
 }
 
 @theme inline {

@@ -176,6 +176,13 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month"
   },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "cycle": "Theme: {current}. Switch to {next}"
+  },
   "language": { "label": "Language", "id": "Indonesian", "en": "English" },
   "auth": { "signIn": "Sign in with Google", "signOut": "Sign out" },
   "login": {

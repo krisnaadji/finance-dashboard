@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { foldedCookie } from '@/lib/sidebar-state';
 import { NavItems } from './NavItems';
 import { SalaryCycleCard } from './SalaryCycleCard';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 /** Escape closes the drawer, except inside an open list (account switcher, any Select): that closes only the list. */
 export function closesDrawer(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
@@ -113,6 +114,7 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
             <span className="min-w-0 flex-1 truncate">{l('label')}</span>
             <div className="w-25 shrink-0"><LanguageSwitcher /></div>
           </div>
+          <ThemeSwitcher />
           <SignOutButton folded={folded} />
           </div>
         </div>
