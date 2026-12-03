@@ -62,6 +62,14 @@
   --color-cat-6: var(--cat-6);
 }
 
+/* Density: at 768px and up the spacing unit shrinks 8% (padding, gaps, control heights).
+   Text sizes stay the same, so desktop reads compact. Phone keeps the 44px touch targets. */
+@media (min-width: 768px) {
+  :root {
+    --spacing: 0.23rem;
+  }
+}
+
 /* Non-inline: emits --radius-* on :root and gives rounded-panel / rounded-control */
 @theme {
   --radius-panel: 16px;

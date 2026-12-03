@@ -404,3 +404,11 @@
     transition: none;
   }
 }
+
+/* Desktop density: nav and menu rows are 40px; phone keeps 44px. Must stay after the base rules. */
+@media (min-width: 768px) {
+  .nav-item,
+  .menu-item {
+    min-height: 2.5rem;
+  }
+}
