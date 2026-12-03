@@ -55,7 +55,7 @@ export function CategoryBreakdown({ categories, details, catalog, loading, error
                       <span className="min-w-24 text-right font-medium whitespace-nowrap tabular-nums">{`−${formatIDR(c.amount)}`}</span>
                     </>
                   );
-                  const cls = 'flex min-h-11 w-full items-center gap-2.5 rounded-control px-1 text-left text-sm';
+                  const cls = 'flex min-h-11 w-full md:min-h-9 items-center gap-2.5 rounded-control px-1 text-left text-sm';
                   return (
                     <li key={c.id ?? 'none'}>
                       {!drilled && c.id

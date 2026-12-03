@@ -36,7 +36,7 @@ export function CyclePanel({ summary, from, to, end = to, today, loading, error,
         return (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-8.5">
             <div className="min-w-0">
-              <p className="-mt-2 mb-4 text-[2.625rem] leading-[1.05] font-light tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] md:mb-4.5 md:text-[3rem]">
+              <p className="mb-4 text-[2.625rem] leading-[1.05] font-light tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] md:mb-4.5 md:text-[3rem]">
                 <span className="mr-1.5 text-xl font-normal tracking-normal text-muted md:text-[1.625rem]">{net.startsWith('-') ? '−' : ''}{money.slice(0, digits).trim()}</span>
                 {money.slice(digits)}
               </p>

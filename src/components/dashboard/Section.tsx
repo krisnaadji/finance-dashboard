@@ -27,7 +27,7 @@ export function Section({ id, title, action, loading, error, onRetry, skeleton, 
   const t = useTranslations('hierarchy');
   return (
     <Panel id={id} aria-labelledby={`${id}-title`} aria-busy={loading || undefined} className={cn('min-w-0 p-5', className ?? 'md:px-6.5 md:py-6')}>
-      <div className={cn('flex items-center justify-between gap-2', action ? 'mb-3 min-h-11' : 'mb-4 md:mb-4.5')}>
+      <div className={cn('flex items-center justify-between gap-2', action ? 'mb-3 min-h-11' : eyebrow ? 'mb-1.5' : 'mb-4 md:mb-4.5')}>
         <h2 id={`${id}-title`} className={cn('min-w-0 truncate', eyebrow ? 'text-sm font-medium text-muted' : 'text-base font-semibold tracking-tight')}>{title}</h2>
         {action}
       </div>
