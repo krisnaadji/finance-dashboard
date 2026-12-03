@@ -103,7 +103,7 @@ export function AppShell({ initialFolded, children }: { initialFolded: boolean; 
           <div className="fold-hide flex min-h-11 items-center gap-3 pl-3 text-[0.90625rem] font-medium text-muted">
             <Icon name="globe" size={19} />
             <span className="min-w-0 flex-1 truncate">{l('label')}</span>
-            <div className="w-24 shrink-0"><LanguageSwitcher /></div>
+            <div className="w-25 shrink-0"><LanguageSwitcher /></div>
           </div>
           <SignOutButton folded={folded} />
         </div>

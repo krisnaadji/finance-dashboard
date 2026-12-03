@@ -125,11 +125,12 @@ export default function TransactionsPage() {
   const typeOptions = [{ value: '', label: h('allTypes') }, { value: 'expense', label: t('expense') }, { value: 'income', label: t('income') }];
   const detailOptions = parent && !parent.parent_id ? categories.filter(c => c.parent_id === parent.id) : [];
   const showList = !loading && !error && !catalogLoading && !catalogError && !!params;
+  const busy = !error && !catalogError && (loading || catalogLoading);
   return (
     <div className="min-w-0">
       <PageHeader
         title={t('title')}
-        subtitle={params ? h('transactionCount', { count: total }) : undefined}
+        subtitle={showList ? h('transactionCount', { count: total }) : undefined}
         actions={<>
           <Key onClick={exportCSV} disabled={!params || exporting} aria-busy={exporting} aria-label={t('exportCsv')} className="max-md:px-0">
             <Icon name="download" />
@@ -207,24 +208,25 @@ export default function TransactionsPage() {
         </div>
       )}
 
-      {!error && !catalogError && (loading || catalogLoading) && <Panel aria-busy="true" className="px-4 pt-1 pb-2 md:px-6 md:pt-1.5 md:pb-3.5"><TransactionSkeleton /></Panel>}
-
-      {showList && (
-        <Panel className="px-4 pt-1 pb-2 md:px-6 md:pt-1.5 md:pb-3.5">
-          <TransactionTable
-            transactions={rows}
-            onDelete={() => setTick(n => n + 1)}
-            onUpdate={txn => { setSavedNotice(txn.categoryProjectionError ? h('savedCategoryUnavailable') : ''); setTick(n => n + 1); }}
-            isOwner={owner}
-            isGroup={group}
-            layout={narrow ? 'narrow' : 'wide'}
-            filtered={hasActiveFilters}
-            partialEdges={total > rows.length}
-            onClearFilters={clearFilters}
-          />
+      {/* One frame for loading and loaded, so the page-size select keeps focus across a reload. */}
+      {(busy || showList) && (
+        <Panel aria-busy={busy || undefined} className="px-4 pt-1 pb-2 md:px-6 md:pt-1.5 md:pb-3.5">
+          {showList ? (
+            <TransactionTable
+              transactions={rows}
+              onDelete={() => setTick(n => n + 1)}
+              onUpdate={txn => { setSavedNotice(txn.categoryProjectionError ? h('savedCategoryUnavailable') : ''); setTick(n => n + 1); }}
+              isOwner={owner}
+              isGroup={group}
+              layout={narrow ? 'narrow' : 'wide'}
+              filtered={hasActiveFilters}
+              partialEdges={total > rows.length}
+              onClearFilters={clearFilters}
+            />
+          ) : <TransactionSkeleton />}
           {/* Result count + page size */}
           <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5 text-xs text-muted">
-            <span className="tabular-nums">{h('transactionCount', { count: total })}</span>
+            <span className="tabular-nums">{showList && h('transactionCount', { count: total })}</span>
             <label className="flex items-center gap-1.5">
               <span>{h('show')}</span>
               <span className="w-24">
