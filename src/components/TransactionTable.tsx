@@ -90,10 +90,16 @@ export function DeleteConfirm({ open, description, amount, kind, title, message,
   );
 }
 
-function DayTotal({ total }: { total: string }) {
+// Header-styled, never row-styled: small muted text with a "Day total" label, the sign as text, no color or arrow.
+function DayTotal({ total, label }: { total: string; label: string }) {
   const value = cents(total);
-  if (value === 0n) return <span data-day-total className="text-sm font-medium tabular-nums whitespace-nowrap">{formatIDR('0.00')}</span>;
-  return <span data-day-total><Amount value={total.replace('-', '')} kind={value < 0n ? 'expense' : 'income'} className="text-sm" /></span>;
+  const sign = value < 0n ? '−' : value > 0n ? '+' : '';
+  return (
+    <span data-day-total className="flex items-baseline gap-1.5 text-xs whitespace-nowrap text-muted">
+      <span>{label}</span>
+      <span className="font-semibold tabular-nums">{`${sign}${formatIDR(total.replace('-', ''))}`}</span>
+    </span>
+  );
 }
 
 export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, isGroup, layout = 'wide', filtered, onClearFilters, partialEdges }: Props) {
@@ -217,10 +223,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
           <header className="flex items-center justify-between gap-3 pt-3.5 pb-1.5 md:pt-4 md:pb-2">
             <h3 className="min-w-0 truncate text-xs font-semibold text-muted">{formatDate(group.date, locale)}</h3>
             {!(partialEdges && (gi === 0 || gi === groups.length - 1)) && (
-              <>
-                <span className="sr-only">{t('dayTotal')}</span>
-                <DayTotal total={group.total} />
-              </>
+              <DayTotal total={group.total} label={t('dayTotal')} />
             )}
           </header>
           <ul>

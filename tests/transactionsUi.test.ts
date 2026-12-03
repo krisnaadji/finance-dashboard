@@ -31,12 +31,16 @@ const table = (props: Partial<React.ComponentProps<typeof TransactionTable>> = {
   h(TransactionTable, { transactions: [base, second], onDelete: noop, onUpdate: noop, ...props });
 
 describe('transactions list', () => {
-  it('group header shows the date and the exact signed day total with sign and arrow', () => {
+  it('group header shows the date and a labelled, signed day total styled unlike a row amount', () => {
     const html = render(table());
     expect(html).toContain('Nov 3, 2026');
-    expect(html).toContain('−Rp63.000');
-    expect(html).toContain('data-arrow="down"');
     expect(html.match(/data-day-total/g)).toHaveLength(1);
+    const total = html.match(/<span data-day-total[^>]*>(?:(?!<\/span><\/span>).)*<\/span><\/span>/)?.[0] ?? '';
+    expect(total).toContain(en.transactions.dayTotal);
+    expect(total).toContain('−Rp63.000');
+    expect(total).not.toContain('data-arrow');
+    expect(total).not.toMatch(/text-(expense|income)/);
+    expect(html).toContain('data-arrow="down"'); // the rows keep sign + arrow
   });
 
   it('a row without recorded_by_name never prints undefined', () => {
