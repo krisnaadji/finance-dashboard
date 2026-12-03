@@ -1,0 +1,455 @@
+/* Keycap component styles. Token variables only: no hex, no rgba.
+   Imported into @layer components (globals.css), so Tailwind utilities on the same element win. */
+
+/* Raised panel: face, 1px line, 4px + 1px hard bottom edge. */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 4px 0 var(--edge-1), 0 5px 0 var(--edge-2);
+}
+
+/* Form field: keeps the measured --field-border (3:1) instead of the mock's decorative ring. */
+.well {
+  background: var(--well);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Field raised out of a pressed well (inline row editor): panel face, measured field border, button edge. */
+.field-raised {
+  background: var(--panel);
+  box-shadow: 0 3px 0 var(--btn-edge-1), 0 4px 0 var(--btn-edge-2);
+}
+
+/* Pressed-in surface (tiles, tracks, segmented rail): decorative, not a field. */
+.inset {
+  background: var(--well);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--text) 8%, transparent), inset 0 0 0 1px var(--well-ring);
+}
+
+.key {
+  --key-face: var(--panel);
+  --key-fg: var(--text);
+  --e1: var(--btn-edge-1);
+  --e2: var(--btn-edge-2);
+  background: var(--key-face);
+  color: var(--key-fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: 0 3px 0 var(--e1), 0 4px 0 var(--e2);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.key-ink {
+  --key-face: var(--key-ink);
+  --key-fg: var(--on-key);
+  --e1: var(--key-edge-1);
+  --e2: var(--key-edge-2);
+  border-color: transparent;
+  box-shadow: 0 4px 0 var(--e1), 0 5px 0 var(--e2);
+}
+.key-danger {
+  --key-face: var(--expense);
+  --key-fg: var(--on-key);
+  --e1: color-mix(in srgb, var(--expense) 60%, var(--key-edge-2));
+  --e2: var(--key-edge-2);
+  border-color: transparent;
+}
+/* Flat icon action inside a row: no face, no edge; still a 44px target. */
+.key-ghost {
+  --key-face: transparent;
+  --key-fg: var(--text-muted);
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .key-ghost:hover:not(:disabled) {
+    background: var(--well);
+    color: var(--text);
+  }
+}
+.key:active:not(:disabled),
+.key[data-pressed]:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--e1), 0 2px 0 var(--e2);
+}
+.key-ghost:active:not(:disabled),
+.key-ghost[data-pressed]:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  background: var(--pressed);
+}
+.key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.key:focus-visible,
+.well:focus-visible,
+.seg-item:focus-visible,
+.menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.seg {
+  background: var(--well);
+  border-radius: var(--radius-well);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--text) 8%, transparent), inset 0 0 0 1px var(--well-ring);
+}
+.seg-item {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--text-muted);
+}
+.seg-item[aria-pressed='true'] {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--btn-edge-1), 0 4px 0 var(--btn-edge-2);
+}
+
+/* Ink tone: the chosen option is a dark key (transaction type in the sheets). */
+.seg-ink .seg-item[aria-pressed='true'] {
+  background: var(--key-ink);
+  border-color: transparent;
+  color: var(--on-key);
+  box-shadow: 0 3px 0 var(--key-edge-1), 0 4px 0 var(--key-edge-2);
+}
+
+/* Full-width segmented control: options share the row and may shrink (360px). */
+.seg-fill { display: flex; width: 100%; min-width: 0; box-sizing: border-box; }
+.seg-fill .seg-item { flex: 1; min-width: 0; }
+
+.chip {
+  background: var(--well);
+  color: var(--text);
+  border: 1px solid var(--line-soft);
+}
+
+/* Person initial: ink key face, or accent-soft for the alternate member. */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 999px;
+  background: var(--key-ink);
+  color: var(--on-key);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.avatar-soft {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 33%, transparent);
+}
+
+/* Brand mark: a small dark key with the key edge. */
+.brand-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 11px;
+  background: var(--key-ink);
+  color: var(--on-key);
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--key-edge-1), 0 5px 0 var(--key-edge-2);
+}
+
+/* Popup list (account switcher): a raised panel, above the drawer (52). */
+.menu-popup {
+  z-index: 60;
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  padding: 0.25rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-well);
+  box-shadow: 0 4px 0 var(--edge-1), 0 5px 0 var(--edge-2);
+  outline: 0;
+}
+.menu-item {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 10px;
+  cursor: default;
+  outline: 0;
+}
+.menu-item[data-highlighted] {
+  background: var(--well);
+}
+.menu-item[data-selected] {
+  font-weight: 600;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+  z-index: 50;
+}
+.sheet-popup {
+  position: fixed;
+  z-index: 51;
+  background: var(--panel);
+  color: var(--text);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  max-height: 90dvh;
+  box-sizing: border-box;
+  /* bottom sheet under 768px */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 28px 28px 0 0;
+}
+@media (min-width: 768px) {
+  .sheet-popup {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: min(32rem, calc(100% - 2rem));
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 4px 0 var(--edge-1), 0 5px 0 var(--edge-2);
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  display: block;
+  border-radius: var(--radius-control);
+  background-color: var(--well);
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--panel) 70%, transparent), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+    background-color: color-mix(in srgb, var(--well) 80%, var(--panel));
+  }
+  .key {
+    transition: none;
+  }
+  .key:active:not(:disabled),
+  .key[data-pressed]:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Data marks grow in once on mount. Resting state is the final size, so no-animation still shows the bar. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes fade-in { from { opacity: 0; } }
+.grow-x {
+  transform-origin: left center;
+  animation: grow-x 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.grow-y {
+  transform-origin: center bottom;
+  animation: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Pressed track (timeline, budget) */
+.track {
+  background: var(--well);
+  border-radius: 999px;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--text) 8%, transparent), inset 0 0 0 1px var(--well-ring);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-x,
+  .grow-y {
+    animation: fade-in 0.3s ease-out;
+  }
+  .panel-in {
+    animation: none;
+  }
+}
+
+/* Auth panel fades in once on mount (opacity only; reduced motion drops it). */
+.panel-in { animation: fade-in 0.3s ease-out; }
+
+/* Money figures: use `tabular-nums` (Tailwind) or this class. */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* App shell: sidebar (256 / 80 folded), drawer under 768px, docked tab bar. */
+.shell-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 52;
+  width: 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.125rem 1rem;
+  box-sizing: border-box;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
+}
+.shell-side[data-open='true'] {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+.shell-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+@media (min-width: 768px) {
+  .shell-side {
+    position: sticky;
+    height: 100vh;
+    z-index: 1;
+    flex-shrink: 0;
+    transform: none;
+    visibility: visible;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .shell-side[data-folded='true'] {
+    width: 5rem;
+    padding-inline: 0.75rem;
+  }
+  /* State hide must beat display utilities (flex, grid) on the same element, which sit in a later layer. */
+  .shell-side[data-folded='true'] .fold-hide {
+    display: none !important;
+  }
+}
+
+/* Sidebar row: nav links and the flat footer rows (fold, sign out). */
+.nav-item {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+  border-radius: 13px;
+  color: var(--text-muted);
+  font-size: 0.90625rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 120ms ease-out;
+}
+@media (hover: hover) {
+  .nav-item:hover {
+    background: var(--well);
+    color: var(--text);
+  }
+}
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nav-item[aria-current='page'] {
+  background: var(--pressed);
+  color: var(--text);
+  font-weight: 600;
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--text) 10%, transparent), inset 0 0 0 1px var(--pressed-ring);
+}
+.nav-item-tab {
+  min-width: 2.75rem;
+  min-height: 3.125rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1875rem;
+  padding: 0.25rem;
+  border-radius: 15px;
+  font-size: 0.71875rem;
+  text-align: center;
+}
+.nav-item-tab[aria-current='page'] {
+  transform: none;
+}
+.shell-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem max(1.125rem, env(safe-area-inset-bottom));
+  background: var(--side);
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-side,
+  .shell-side[data-open='true'] {
+    transition: none;
+  }
+  .nav-item {
+    transition: none;
+  }
+}
+
+/* Desktop density: sidebar rows 36px at 14px, menu rows 40px; phone keeps 44px. Must stay after the base rules. */
+@media (min-width: 768px) {
+  .menu-item {
+    min-height: 2.5rem;
+  }
+  .nav-item {
+    min-height: 2.25rem;
+    gap: 0.625rem;
+    padding: 0 0.625rem;
+    border-radius: 11px;
+    font-size: 0.875rem;
+  }
+  .shell-side {
+    width: 15rem;
+    gap: 0.25rem;
+    padding: 0.875rem 0.75rem;
+  }
+  .shell-side[data-folded='true'] {
+    width: 4.5rem;
+    padding-inline: 0.625rem;
+  }
+  .brand-key {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    box-shadow: 0 3px 0 var(--key-edge-1), 0 4px 0 var(--key-edge-2);
+  }
+  .shell-side .avatar {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.6875rem;
+  }
+}

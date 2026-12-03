@@ -1,0 +1,78 @@
+/* Keycap design tokens (light only). Hex values only; measured by tests/designTokens.test.ts */
+:root {
+  --ground: #EDEAE3;
+  --panel: #FBFAF7;
+  --side: #F3F0EA;
+  --well: #E9E5DC;
+  --pressed: #E4E0D6;
+  --line: #C9C4B9;
+  --line-soft: #E4E0D7;
+  --text: #1C1B19;
+  --text-muted: #66625A;
+  --accent: #D9531E;
+  --accent-text: #B03C0C;
+  --accent-soft: #FBE7DE;
+  --income: #2B7A57;
+  --expense: #BE412A;
+  --field-border: #837E71;
+  --key-ink: #4B4944;
+  --on-key: #FFFFFF;
+
+  --edge-1: #D8D3C8;
+  --edge-2: #C3BEB2;
+  --btn-edge-1: #D3CEC3;
+  --btn-edge-2: #BDB8AC;
+  --key-edge-1: #1E1D1B;
+  --key-edge-2: #0E0D0C;
+  /* Decorative rings: inset wells and pressed items (not field borders; fields use --field-border). */
+  --well-ring: #D2CDC1;
+  --pressed-ring: #CFCABE;
+
+  --cat-1: #4F6F92;
+  --cat-2: #A8692A;
+  --cat-3: #4F8160;
+  --cat-4: #9C5675;
+  --cat-5: #7B7142;
+  --cat-6: #666D79;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-side: var(--side);
+  --color-well: var(--well);
+  --color-pressed: var(--pressed);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-field-border: var(--field-border);
+  --color-key-ink: var(--key-ink);
+  --color-on-key: var(--on-key);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+}
+
+/* Density: at 768px and up the spacing unit shrinks 8% (padding, gaps, control heights).
+   Text sizes stay the same, so desktop reads compact. Phone keeps the 44px touch targets. */
+@media (min-width: 768px) {
+  :root {
+    --spacing: 0.23rem;
+  }
+}
+
+/* Non-inline: emits --radius-* on :root and gives rounded-panel / rounded-control */
+@theme {
+  --radius-panel: 16px;
+  --radius-control: 12px;
+  --radius-well: 14px;
+}

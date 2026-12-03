@@ -2,8 +2,11 @@
 import { createClient } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/cn';
+import { Icon } from '@/ui/Icon';
 
-export function SignOutButton() {
+// A flat sidebar row (same look as the nav rows), not a raised key.
+export function SignOutButton({ folded = false }: { folded?: boolean }) {
   const supabase = createClient();
   const router = useRouter();
   const t = useTranslations('nav');
@@ -15,14 +18,9 @@ export function SignOutButton() {
   }
 
   return (
-    <button
-      onClick={signOut}
-      type="button"
-      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-white/40
-        hover:text-white/70 hover:bg-white/[0.06] transition-all duration-150 w-full text-left"
-    >
-      <span className="text-xs">⎋</span>
-      {t('signOut')}
+    <button type="button" onClick={signOut} aria-label={t('signOut')} className={cn('nav-item w-full', folded && 'md:justify-center')}>
+      <Icon name="signOut" size={18} />
+      <span className="fold-hide">{t('signOut')}</span>
     </button>
   );
 }

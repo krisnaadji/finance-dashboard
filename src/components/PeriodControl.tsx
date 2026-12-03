@@ -3,8 +3,13 @@
 import { currentMonthRange } from '@/lib/reporting-period';
 import { isBusinessDate } from '@/lib/financial-validation';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Segmented } from '@/ui/Segmented';
+import { Input } from '@/ui/Field';
+import { Select } from '@/ui/Select';
+import { Key } from '@/ui/Key';
+import { Icon } from '@/ui/Icon';
+import { cn } from '@/lib/cn';
 
 export type PeriodMode = 'this_month' | 'salary_cycle' | 'custom';
 
@@ -23,6 +28,9 @@ export interface PeriodControlProps {
   value: PeriodValue;
   onChange: (value: PeriodValue) => void;
   className?: string;
+  id?: string;
+  /** Hidden (but still resolving) until its PeriodKey opens it. */
+  collapsed?: boolean;
 }
 
 type PeriodApiResponse =
@@ -37,9 +45,6 @@ type PeriodApiResponse =
       ok: false;
       reason: 'salary_not_found' | 'invalid_period' | 'query_failed';
     };
-
-const inputClass =
-  'min-w-0 bg-white/[0.06] border border-white/[0.1] text-white rounded-lg px-2.5 py-1.5 text-xs focus-visible:outline-emerald-400';
 
 export function createInitialPeriodValue(now = new Date(), restoreQuery = false): PeriodValue {
   const range = currentMonthRange(now);
@@ -74,7 +79,26 @@ export function createInitialPeriodValue(now = new Date(), restoreQuery = false)
   };
 }
 
-export function PeriodControl({ accountId, value, onChange, className = '' }: PeriodControlProps) {
+/** Short range for the period key, e.g. "25 Nov – 24 Dec". */
+export function shortRange(from: string, to: string, locale: string): string {
+  const f = (d: string) => (isBusinessDate(d) ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '');
+  return `${f(from)} – ${f(to)}`;
+}
+
+/** Raised key that shows the current range and opens the PeriodControl it controls (by id). */
+export function PeriodKey({ value, open, onToggle, controls, compact = false }: { value: PeriodValue; open: boolean; onToggle: () => void; controls: string; compact?: boolean }) {
+  const t = useTranslations('period');
+  const locale = useLocale();
+  const range = shortRange(value.from, value.to, locale);
+  return (
+    <Key aria-expanded={open} aria-controls={controls} aria-label={`${t('label')}: ${range}`} onClick={onToggle} className={cn('tabular-nums', compact && 'max-md:px-0')}>
+      <Icon name="calendar" />
+      <span className={cn(compact && 'max-md:sr-only')}>{range}</span>
+    </Key>
+  );
+}
+
+export function PeriodControl({ accountId, value, onChange, className = '', id, collapsed = false }: PeriodControlProps) {
   const t = useTranslations('period');
   const locale = useLocale();
   const [error, setError] = useState<string | null>(null);
@@ -254,123 +278,84 @@ export function PeriodControl({ accountId, value, onChange, className = '' }: Pe
   }
 
   const showError = error || (!value.valid && value.mode === 'custom' ? t('invalidPeriod') : null);
+  const select = { this_month: selectThisMonth, salary_cycle: selectSalaryCycle, custom: selectCustom };
+  const label = 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-xs text-muted sm:flex';
 
+  // Collapsed behind a PeriodKey, but an error always shows (it needs the user's action).
   return (
-    <div className={`max-w-full space-y-2 ${className}`}>
+    <div id={id} hidden={collapsed && !showError} className={`max-w-full min-w-0 space-y-2 ${className}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="grid grid-cols-3 items-center gap-1.5 sm:flex sm:flex-wrap">
-          <ModeButton active={value.mode === 'this_month'} onClick={selectThisMonth}>
-            {t('thisMonth')}
-          </ModeButton>
-          <ModeButton active={value.mode === 'salary_cycle'} onClick={selectSalaryCycle}>
-            {t('salaryCycle')}
-          </ModeButton>
-          <ModeButton active={value.mode === 'custom'} onClick={selectCustom}>
-            {t('custom')}
-          </ModeButton>
+        <div className="min-w-0">
+          <Segmented
+            value={value.mode}
+            onChange={(mode) => select[mode]()}
+            ariaLabel={t('label')}
+            options={[
+              { value: 'this_month', label: t('thisMonth') },
+              { value: 'salary_cycle', label: t('salaryCycle') },
+              { value: 'custom', label: t('custom') },
+            ]}
+          />
         </div>
 
         {value.mode === 'salary_cycle' && (
           <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
-            <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-1.5 text-xs text-white/40 sm:flex">
+            <label className={label}>
               <span>{t('month')}</span>
-              <select
-                value={value.salaryMonth}
-                onChange={(event) =>
-                  updateSalaryTarget({ salaryMonth: Number(event.target.value) })
-                }
-                className={`${inputClass} w-full sm:w-auto`}
-              >
-                {months.map((month) => (
-                  <option key={month.value} value={month.value} className="bg-[#1a1a1f] text-white">
-                    {month.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                aria-label={t('month')}
+                value={String(value.salaryMonth)}
+                onValueChange={(v) => updateSalaryTarget({ salaryMonth: Number(v) })}
+                options={months.map((month) => ({ value: String(month.value), label: month.label }))}
+                className="sm:w-36"
+              />
             </label>
-            <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-1.5 text-xs text-white/40 sm:flex">
+            <label className={label}>
               <span>{t('year')}</span>
-              <select
-                value={value.salaryYear}
-                onChange={(event) => updateSalaryTarget({ salaryYear: Number(event.target.value) })}
-                className={`${inputClass} w-full sm:w-auto`}
-              >
-                {years.map((year) => (
-                  <option key={year} value={year} className="bg-[#1a1a1f] text-white">
-                    {year}
-                  </option>
-                ))}
-              </select>
+              <Select
+                aria-label={t('year')}
+                value={String(value.salaryYear)}
+                onValueChange={(v) => updateSalaryTarget({ salaryYear: Number(v) })}
+                options={years.map((year) => ({ value: String(year), label: String(year) }))}
+                className="sm:w-28"
+              />
             </label>
           </div>
         )}
 
         {value.mode === 'custom' && (
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-wrap">
-            <input
+            <Input
               type="date"
               aria-label={t('from')}
               value={value.from}
               onChange={(event) => updateCustomRange({ from: event.target.value })}
-              className={`${inputClass} w-full sm:w-auto`}
-              style={{
-                colorScheme: 'dark',
-                maxWidth: '100%',
-                appearance: 'none',
-                WebkitAppearance: 'none',
-              }}
+              className="appearance-none sm:w-44"
             />
-            <span className="text-xs text-white/30">-</span>
-            <input
+            <span aria-hidden className="text-xs text-muted">–</span>
+            <Input
               type="date"
               aria-label={t('to')}
               value={value.to}
               onChange={(event) => updateCustomRange({ to: event.target.value })}
-              className={`${inputClass} w-full sm:w-auto`}
-              style={{
-                colorScheme: 'dark',
-                maxWidth: '100%',
-                appearance: 'none',
-                WebkitAppearance: 'none',
-              }}
+              className="appearance-none sm:w-44"
             />
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        {value.valid && <span className="text-white/40">{t('range', { from: value.from, to: value.to })}</span>}
-        {resolving && <span role="status" className="text-white/25">{t('resolving')}</span>}
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        {value.valid && <span>{t('range', { from: value.from, to: value.to })}</span>}
+        {resolving && <span role="status">{t('resolving')}</span>}
       </div>
 
-      {showError && <div role="alert" className="text-sm text-red-300">{showError}{value.mode === 'salary_cycle' && <button type="button" onClick={() => setRetry(n => n + 1)} className="ml-2 rounded border border-white/20 px-3 text-white focus-visible:outline-emerald-400">{t('retry')}</button>}</div>}
+      {showError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-accent-text">
+          {showError}
+          {value.mode === 'salary_cycle' && <Key onClick={() => setRetry(n => n + 1)}>{t('retry')}</Key>}
+        </div>
+      )}
     </div>
-  );
-}
-
-function ModeButton({
-  active,
-  children,
-  onClick,
-}: {
-  active: boolean;
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={
-        'w-full rounded-lg border px-2.5 py-1.5 text-center text-xs font-medium transition-colors focus-visible:outline-emerald-400 sm:w-auto ' +
-        (active
-          ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200'
-          : 'border-white/[0.08] bg-white/[0.04] text-white/45 hover:bg-white/[0.08] hover:text-white/70')
-      }
-    >
-      {children}
-    </button>
   );
 }
 
