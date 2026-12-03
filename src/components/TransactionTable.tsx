@@ -236,7 +236,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
                   );
                   const wide = layout === 'wide';
                   return (
-                    <div className={wide ? 'grid grid-cols-[minmax(0,1fr)_9.5rem_auto_auto] items-center gap-3.5' : 'flex items-center gap-3'}>
+                    <div className={wide ? 'grid grid-cols-[minmax(0,1fr)_11rem_9.5rem_5.5rem] items-center gap-3.5' : 'grid grid-cols-[minmax(0,1fr)_7.75rem] items-center gap-3'}>
                       <div className="flex min-w-0 items-center gap-3">
                         {isGroup && txn.recorded_by_name && (
                           <span data-avatar aria-hidden className={cn('avatar', txn.recorded_by_name.trim().charCodeAt(0) % 2 === 0 && 'avatar-soft')}>
@@ -252,7 +252,7 @@ export function TransactionTable({ transactions, onDelete, onUpdate, isOwner, is
                         </div>
                       </div>
                       {wide && <div className="min-w-0">{chip}</div>}
-                      <div className={wide ? 'contents' : 'flex shrink-0 flex-col items-end'}>
+                      <div className={wide ? 'contents' : 'flex flex-col items-end'}>
                         <Amount value={txn.amount} kind={txn.type === 'income' ? 'income' : 'expense'} className="justify-self-end text-sm font-semibold" />
                         <div className="-mr-2 flex justify-self-end">
                           <Key variant="ghost" onClick={() => startEdit(txn)} aria-label={t('editRow', { description: label(txn) })} className="px-0">
