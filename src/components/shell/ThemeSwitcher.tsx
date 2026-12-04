@@ -43,11 +43,11 @@ export function ThemeSwitcher() {
           onChange={applyTheme}
           compact
           className="max-md:flex max-md:w-full"
-          itemClassName="min-h-11 max-md:flex-1 md:min-h-5 md:min-w-5 md:rounded-md md:px-1"
+          itemClassName="min-h-11 max-md:min-w-0 max-md:flex-1 max-md:px-1 md:min-h-5 md:min-w-5 md:rounded-md md:px-1"
           options={THEMES.map((v) => ({
             value: v,
             label: (
-              <span className="inline-flex items-center justify-center gap-1.5 md:[&_svg]:size-3">
+              <span className="inline-flex min-w-0 items-center justify-center gap-1.5 max-md:flex-col max-md:gap-0.5 max-md:text-xs md:[&_svg]:size-3">
                 <Icon name={ICON[v]} size={16} />
                 <span className="md:sr-only">{t(v)}</span>
               </span>

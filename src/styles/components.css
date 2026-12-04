@@ -269,6 +269,9 @@
   border-top: 1px solid var(--line);
   border-radius: 28px 28px 0 0;
 }
+/* A Sheet opened over another Sheet (date picker on phone) stacks above the parent popup. */
+.sheet-backdrop[data-nested] { z-index: 53; }
+.sheet-popup[data-nested] { z-index: 54; }
 @media (min-width: 768px) {
   .sheet-popup {
     left: 50%;

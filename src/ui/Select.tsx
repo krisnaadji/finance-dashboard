@@ -12,8 +12,8 @@ const isGroup = (e: Entry): e is SelectGroup => 'options' in e;
 /** Popup + items shared by every dropdown (Select below, AccountSwitcher's custom trigger). */
 export function SelectPopup({ children }: { children: ReactNode }) {
   return (
-    <Base.Portal>
-      <Base.Positioner sideOffset={8} alignItemWithTrigger={false} align="start" className="z-60">
+    <Base.Portal className="relative z-60">
+      <Base.Positioner sideOffset={8} alignItemWithTrigger={false} align="start">
         <Base.Popup className="menu-popup">{children}</Base.Popup>
       </Base.Positioner>
     </Base.Portal>
