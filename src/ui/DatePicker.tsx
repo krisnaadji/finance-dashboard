@@ -146,11 +146,12 @@ export function DatePicker({ value, onChange, min, max, id, disabled, className,
       </>
     );
   }
+  // modal + a z-60 portal: its own scrim (above the Sheet's) takes the outside press, so a click beside the calendar closes only the calendar, not the Sheet behind it.
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root modal open={open} onOpenChange={setOpen}>
       <Popover.Trigger id={id} aria-label={name} disabled={disabled} className={triggerClass}>{label}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner sideOffset={8} align="start" className="z-60">
+      <Popover.Portal className="relative z-60">
+        <Popover.Positioner sideOffset={8} align="start">
           <Popover.Popup className="cal-popup" initialFocus={cursorRef} aria-label={name ?? t('choose')}>
             <CalendarPanel value={value} onSelect={select} min={min} max={max} cursorRef={cursorRef} />
           </Popover.Popup>
